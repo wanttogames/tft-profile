@@ -5,7 +5,7 @@ import RoutePicker from '../components/RoutePicker.vue';
 import LckGcdPanel from '../components/LckGcdPanel.vue';
 import { historyTeamPath } from '../data/lckHistory';
 import { lookupTerm, termLabel, LCK_CONTRACTS_PATH } from '../data/lckContracts';
-import { compareTeam, CHANGE_LABEL } from '../data/lckChanges';
+import { compareTeam, CHANGE_LABEL, CHANGES_CHECKED, LCK_TIMELINE_PATH, MOVE_LABEL, filterMoves, teamBySlug } from '../data/lckChanges';
 import { TEAMS, POSITIONS, SOURCES, STATUS_LABEL, LCK_STOVE_PATH, LCK_CHECKED, teamPath, findTeam, countConfirmed, rosterSummary, type Team } from '../data/lck2027';
 const props = defineProps<{ path: string }>();
 const team = computed(() => findTeam(props.path));
@@ -14,6 +14,17 @@ const search = ref('');
 const filter = ref<'all' | 'complete' | 'pending' | 'reports'>('all');
 const showReports = ref(true);
 const summary = rosterSummary();
+const weekStart = new Date(Date.parse(CHANGES_CHECKED) - 6 * 86_400_000)
+  .toISOString().slice(0, 10);
+const recentMoves = filterMoves().filter(move => move.date >= weekStart && move.date <= CHANGES_CHECKED);
+const pendingSlots = TEAMS.flatMap(t => {
+  const roles = t.slots.flatMap((slot, i) => slot.status === 'pending' ? [POSITIONS[i]] : []);
+  return roles.length ? [{ team: t, roles }] : [];
+});
+function moveTeam(slug: string) {
+  const destination = teamBySlug(slug);
+  return destination ? teamPath(destination) : LCK_STOVE_PATH;
+}
 const filtered = computed(() => {
   const query = search.value.trim().toLowerCase();
   return TEAMS.filter(t => {
@@ -40,6 +51,39 @@ function progress(t: Team){return countConfirmed(t) * 20 + '%';}
     <div class="hero-mark" aria-hidden="true">{{team?.code ?? 'LCK'}}<small>2027</small></div>
   </header>
   <LckChangesNav :path="path"/>
+  <div v-if="!team" class="stove-news">
+    <section class="panel news-panel" aria-labelledby="stove-news-title">
+      <div class="news-heading">
+        <h2 id="stove-news-title">최근 7일 공식 발표 <small>{{recentMoves.length}}건</small></h2>
+        <a :href="LCK_TIMELINE_PATH">전체 타임라인 →</a>
+      </div>
+      <p class="small muted">{{weekStart}} ~ {{CHANGES_CHECKED}} KST · 마지막 확인 {{CHANGES_CHECKED}}</p>
+      <ul v-if="recentMoves.length" class="news-list">
+        <li v-for="move in recentMoves" :key="move.id">
+          <time :datetime="move.date">{{move.date.slice(5).replace('-', '.')}}</time>
+          <a :href="moveTeam(move.team)" class="news-move">
+            <strong>{{move.player}}</strong> · {{move.position}} · {{MOVE_LABEL[move.kind]}} ·
+            <template v-if="move.previousTeam">{{teamBySlug(move.previousTeam)?.name}} → </template>{{teamBySlug(move.team)?.name}}
+          </a>
+          <a :href="move.source" target="_blank" rel="noopener noreferrer"
+            :aria-label="move.player + ' 발표 출처'">출처 ↗</a>
+        </li>
+      </ul>
+      <p v-else class="small muted">이 기간에 확인한 공식 발표가 없습니다.</p>
+    </section>
+    <section class="panel news-panel" aria-labelledby="stove-pending-title">
+      <div class="news-heading">
+        <h2 id="stove-pending-title">발표 대기 포지션 <small>{{summary.total - summary.confirmed}}자리</small></h2>
+      </div>
+      <ul v-if="pendingSlots.length" class="news-list pending-list">
+        <li v-for="entry in pendingSlots" :key="entry.team.slug">
+          <a :href="teamPath(entry.team)"><strong>{{entry.team.name}}</strong> ↗</a>
+          <span class="muted">{{entry.roles.join(' · ')}}</span>
+        </li>
+      </ul>
+      <p v-else class="small muted">발표 대기 중인 포지션이 없습니다.</p>
+    </section>
+  </div>
   <LckGcdPanel :compact="true"/>
   <div class="stove-stats" v-if="!team">
     <div><span>참가 팀</span><b>{{summary.teams}}<small>팀</small></b></div>
@@ -98,4 +142,18 @@ function progress(t: Team){return countConfirmed(t) * 20 + '%';}
 </template>
 <style scoped>
 .stove{max-width:1120px;margin:0 auto;display:grid;gap:18px}.crumb{display:flex;flex-wrap:wrap;gap:8px;color:var(--muted);font-size:12px}.crumb a:hover,.detail:hover{text-decoration:underline}.hero{display:flex;align-items:center;justify-content:space-between;gap:24px;border:1px solid var(--border);border-radius:16px;padding:clamp(20px,4vw,36px);background:linear-gradient(120deg,#192e32,#141b29 70%)}.hero h1{font-size:clamp(26px,4.2vw,42px);letter-spacing:-.055em;margin:8px 0 12px}.hero p:not(.eyebrow){color:#bdc8d7;max-width:720px;font-size:14px;margin-bottom:18px}.snapshot{display:flex;gap:8px;align-items:center;color:#b5d9ca;font-size:12px}.dot{width:8px;height:8px;background:var(--mint);border-radius:50%;display:inline-block}.hero-mark{font-size:clamp(36px,7vw,80px);font-weight:800;letter-spacing:-.08em;text-align:center;color:#91b9af;min-width:100px;line-height:1}.hero-mark small{display:block;font-size:17px;letter-spacing:.2em;margin-top:12px;color:#8396a8}.stove-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.stove-stats>div{border:1px solid var(--border);background:#141e2b;border-radius:10px;padding:16px}.stove-stats span{display:block;color:var(--muted);font-size:12px}.stove-stats b{display:block;color:var(--mint);font-size:clamp(24px,3vw,32px);margin-top:8px}.stove-stats small{font-size:12px;margin-left:5px;color:#bac6d6}.notice{margin:0;line-height:1.8}.team-picker-row{display:flex;align-items:center;gap:14px;flex-wrap:wrap;min-width:0}.team-picker-row>span{font-size:11px}.controls{margin:0}.control-row{display:flex;gap:12px;align-items:end;flex-wrap:wrap}.control-row label{display:grid;gap:6px;flex:1;min-width:140px;font-size:12px;color:var(--muted)}.control-row input,.control-row select{width:100%;background:#101a27;color:#ecf2f8;border:1px solid #405165;border-radius:8px;padding:11px;min-height:44px;font:inherit}.controls p{margin:10px 0 0}.section-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin:0}.section-head h2{margin:0}.report-toggle{font-size:12px;color:#b6c4d5;display:flex;align-items:center;gap:6px}.report-toggle input{accent-color:var(--mint)}.roster-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.roster-grid.single{grid-template-columns:1fr}.team-card{margin:0;min-width:0;border-top:3px solid var(--team-accent)}.team-head{display:flex;gap:12px;align-items:center}.team-mark{background:#101a28;border:1px solid var(--team-accent);color:var(--team-accent);border-radius:9px;min-width:52px;height:48px;display:grid;place-items:center;font-weight:800;font-size:16px;padding:5px}.team-title{min-width:0}.team-title h2{margin:0 0 4px;font-size:18px}.team-title h2 span{font-size:12px;color:var(--muted)}.progress{height:5px;background:#293548;border-radius:8px;overflow:hidden;margin:14px 0}.progress i{display:block;background:var(--team-accent);height:100%}.slot{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:start;gap:8px;border-bottom:1px solid var(--border);padding:11px 0;min-height:48px}.role{color:var(--muted);font-size:12px;padding-top:3px}.player{display:grid;gap:4px;min-width:0;overflow-wrap:anywhere}.player strong{font-size:15px}.player small{font-size:11px;line-height:1.5}.status{font-size:10px;white-space:nowrap;padding:5px 7px;border-radius:5px;background:#263548;color:#bccad7}.status.signed,.status.renewed{background:#183c33;color:#a0e1c7}.status.pending{background:#3b3027;color:#f3d2a0}.report{font-size:11px;color:#f2ca8f;line-height:1.5;text-decoration:underline;text-underline-offset:3px}.team-note{font-size:13px;color:#aebed1;margin:14px 0 8px;line-height:1.8}.detail{display:inline-block;color:var(--mint);font-size:13px;padding:6px 0}.guide{margin:0}.guide dt{font-weight:700;font-size:13px;margin:12px 0 4px}.guide dd{margin:0;color:#afbed0;font-size:13px;line-height:1.7}.guide p{color:#afbed0;font-size:13px}.sources{padding-left:18px;font-size:13px;line-height:1.9;color:var(--mint)}.sources a{text-decoration:underline;text-underline-offset:3px}@media(max-width:760px){.roster-grid{grid-template-columns:1fr}.stove-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.hero-mark{display:none}.team-nav a{padding:9px 12px}.team-card{padding:16px}.section-head{flex-wrap:wrap}}
+
+.stove-news { display:grid; grid-template-columns:minmax(0, 2fr) minmax(0, 1fr); gap:12px; }
+.news-panel { margin:0; min-width:0; }
+.news-heading { display:flex; align-items:baseline; flex-wrap:wrap; gap:8px; justify-content:space-between; }
+.news-heading h2 { margin-bottom:8px; }
+.news-heading small { color:var(--muted); }
+.news-heading a, .news-list a { color:var(--mint); font-size:13px; }
+.news-list { list-style:none; padding:0; margin:0; }
+.news-list li { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:8px; align-items:center; padding:8px 0; border-top:1px solid var(--border); font-size:13px; }
+.news-list time { color:var(--muted); font-variant-numeric:tabular-nums; }
+.news-list .news-move { color:inherit; overflow-wrap:anywhere; }
+.news-list a:hover { text-decoration:underline; }
+.pending-list li { grid-template-columns:minmax(0,1fr); gap:4px; }
+@media (max-width:760px) { .stove-news { grid-template-columns:1fr; } }
 </style>
