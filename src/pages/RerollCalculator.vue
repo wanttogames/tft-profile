@@ -33,6 +33,7 @@ function reset(){
     <h1>롤토체스 리롤 확률 계산기</h1>
     <p>레벨, 골드, 경쟁자 보유 장수를 입력하고 원하는 챔피언의 2성·3성 달성 확률을 확인하세요. 골드 구매 비용과 공유 챔피언 풀을 고려합니다.</p>
     <span class="pill">시즌 18 · 일반 상점 기준 · 2026년 11월</span>
+    <p class="small muted">시즌19 상점 확률과 기물 풀은 정식 데이터 확인 후 적용합니다. <a href="/set19/readiness">전환 상태 →</a></p>
   </header>
   <div class="roll-grid">
     <section class="panel roll-controls" aria-labelledby="roll-title">

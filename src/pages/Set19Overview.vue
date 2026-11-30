@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import Set19MetaLink from '../components/Set19MetaLink.vue';
 import { SET19_FEATURED_SLUGS, SET19_GUIDES, SET19_TRAITS, SET19_RIOT_SOURCE, findSet19Unlock } from '../content/set19';
 const featured=SET19_FEATURED_SLUGS.map(slug=>findSet19Unlock(slug)).filter((value):value is NonNullable<typeof value>=>!!value);
 </script>
@@ -17,7 +18,7 @@ const featured=SET19_FEATURED_SLUGS.map(slug=>findSet19Unlock(slug)).filter((val
     <div class="tour-cta">
       <a class="tour-main-link" href="/set19/quick">시즌19 첫 판 가이드 →</a>
       <a href="/set19/unlocks">32종 해금 조건 확인 →</a>
-      <a href="/set19/readiness">시즌19 전환 상태 →</a>
+      <Set19MetaLink />
       <a href="#tour-features">시즌19 핵심 변경점</a>
     </div>
   </header>
@@ -51,7 +52,7 @@ const featured=SET19_FEATURED_SLUGS.map(slug=>findSet19Unlock(slug)).filter((val
   </section>
   <section class="tour-editorial">
     <h2>시즌19은 언제 시작하나요?</h2>
-    <p>Riot Games는 프리즘 투어가 <strong>2026년 12월 2일</strong> 정식 출시될 예정이라고 발표했습니다. 현재 11월 21일 기준 정식 서버 시즌19이 아니라 PBE 테스트 단계입니다. 시즌19 덱 승률, 평균 등수, 아이템 통계 등 정식 서버 데이터는 아직 확정하거나 제공할 수 없습니다.</p>
+    <p>Riot Games는 프리즘 투어가 <strong>2026년 12월 2일</strong> 정식 출시될 예정이라고 발표했습니다. 한국 랭크 실전 데이터 준비 여부는 상단의 시즌19 메타 링크에서 확인할 수 있습니다.</p>
     <h2>해금 챔피언은 어떻게 얻나요?</h2>
     <p>32종의 특정 챔피언은 게임마다 고유한 조건을 달성해야 상점에 나옵니다. 예를 들어 티버는 아이템을 장착한 2성 애니, 모데카이저는 펜타킬 유닛들의 별 등급 합계가 조건입니다. 해금이 완료되었다면 바로 다음 상점부터 등장할 수 있습니다. 개별 조건과 PBE 기준 숫자는 도감에서 확인하세요.</p>
     <h2>공식 정보와 PBE 데이터는 무엇이 다른가요?</h2>

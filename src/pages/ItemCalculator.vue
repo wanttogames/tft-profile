@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
 import { COMPONENTS, RECIPES, type ItemRecipe } from '../data/itemRecipes';
+import { SET19_PREVIEW_RECIPES } from '../data/set19Preview';
 import { craftItem, findRecipe, missingParts } from '../utils/itemRecipes';
+const props = defineProps<{ preview?: boolean }>();
+const recipes = computed(() => props.preview ? SET19_PREVIEW_RECIPES : RECIPES);
+const chooseRecipe = (a: number, b: number) => findRecipe(a, b, recipes.value);
 const inventory = ref(COMPONENTS.map(() => 0));
 const crafted = ref<ItemRecipe[]>([]);
 const role = ref('전체');
 const search = ref('');
 const roles = ['전체','AD','AP','탱커','지원','공용','상징'];
 const total = computed(() => inventory.value.reduce((a,b) => a+b,0));
-const filtered = computed(() => RECIPES.filter(r =>
+const filtered = computed(() => recipes.value.filter(r =>
   (role.value === '전체' || r.role === role.value || (['AD','AP'].includes(role.value) && r.role === '공용')) &&
   [r.name,r.note,...r.parts.map(i => COMPONENTS[i].name)].join(' ').toLowerCase().includes(search.value.trim().toLowerCase())
 ));
@@ -18,15 +22,20 @@ const selected = ref<ItemRecipe | undefined>();
 function adjust(i:number, delta:number) { inventory.value[i] = Math.max(0,Math.min(99,inventory.value[i]+delta)); }
 function craft(r:ItemRecipe) { const next = craftItem(r,inventory.value); if(next) { inventory.value=next; crafted.value.push(r); } }
 function reset() { inventory.value=COMPONENTS.map(() => 0); crafted.value=[]; role.value='전체'; search.value=''; selected.value=undefined; }
-function choose(a:number,b:number) { selected.value=findRecipe(a,b); }
+function choose(a:number,b:number) { selected.value=chooseRecipe(a,b); }
 </script>
 <template>
 <article class="item-tool">
   <header class="item-hero">
-    <p class="eyebrow">TFT TOOLS · SET 18</p>
+    <p class="eyebrow">TFT TOOLS</p>
     <h1>롤토체스 아이템 조합 계산기</h1>
     <p class="muted">보유한 재료를 선택하고 제작 가능한 아이템, 필요한 다음 재료, 전체 조합표를 확인하세요.</p>
-    <span class="pill">시즌 18 · 일반 조합 36종 + 상징·전략가 19종</span>
+    <nav aria-label="아이템 계산기 시즌">
+      <a href="/tools/item-calculator" :aria-current="preview ? undefined : 'page'">시즌18</a> ·
+      <a href="/tools/item-calculator/set19" :aria-current="preview ? 'page' : undefined">시즌19 PBE 미리보기</a>
+    </nav>
+    <p v-if="preview" class="small muted">11월 30일 PBE에서 확인한 일반 조합 {{ recipes.length }}종만 계산합니다. <a href="https://tft.tools/info/items">PBE 조합 출처 ↗</a></p>
+    <span v-else class="pill">시즌 18 · 일반 조합 36종 + 상징·전략가 19종</span>
   </header>
   <div class="item-columns">
     <section class="panel">
@@ -63,11 +72,11 @@ function choose(a:number,b:number) { selected.value=findRecipe(a,b); }
     <div class="next-items"><div v-for="r in almost" :key="r.id" class="item-result"><img :src="r.image" alt="" width="36" height="36"><div><b>{{ r.name }}</b><small>필요: {{ missingParts(r,inventory).map(i=>COMPONENTS[i].name).join(', ') }}</small></div></div></div>
   </section>
   <section class="panel">
-    <h2>시즌18 전체 아이템 조합표</h2><p class="small muted">가로와 세로 재료가 만나는 칸을 선택하면 조합 정보를 확인할 수 있습니다. 테두리 강조는 현재 제작 가능한 조합입니다.</p>
+    <h2>{{ preview ? '시즌19 PBE 확인 조합표' : '시즌18 전체 아이템 조합표' }}</h2><p class="small muted">가로와 세로 재료가 만나는 칸을 선택하면 조합 정보를 확인할 수 있습니다. 테두리 강조는 현재 제작 가능한 조합입니다.</p>
     <div v-if="selected" class="item-result selected-recipe" aria-live="polite"><img :src="selected.image" alt="" width="48" height="48"><div><b>{{ selected.name }}</b><small>{{ selected.parts.map(i=>COMPONENTS[i].name).join(' + ') }}</small><small>{{ selected.role }} · {{ selected.note }}</small></div><button v-if="!missingParts(selected,inventory).length" type="button" @click="craft(selected)">제작</button></div>
     <div class="matrix-scroll" tabindex="0" aria-label="아이템 조합표, 가로로 스크롤 가능">
       <table class="matrix"><thead><tr><th scope="col">재료</th><th v-for="c in COMPONENTS" :key="c.id" scope="col"><img :src="c.image" alt="" width="30" height="30"><span>{{ c.name }}</span></th></tr></thead>
-        <tbody><tr v-for="(c,i) in COMPONENTS" :key="c.id"><th scope="row"><img :src="c.image" alt="" width="30" height="30"><span>{{ c.name }}</span></th><td v-for="(d,j) in COMPONENTS" :key="d.id"><button v-if="findRecipe(i,j)" type="button" :class="{possible:!missingParts(findRecipe(i,j)!,inventory).length}" :aria-label="c.name+' + '+d.name+' = '+findRecipe(i,j)!.name" @click="choose(i,j)"><img :src="findRecipe(i,j)!.image" alt="" width="30" height="30"><span>{{ findRecipe(i,j)!.name }}</span></button></td></tr></tbody>
+        <tbody><tr v-for="(c,i) in COMPONENTS" :key="c.id"><th scope="row"><img :src="c.image" alt="" width="30" height="30"><span>{{ c.name }}</span></th><td v-for="(d,j) in COMPONENTS" :key="d.id"><button v-if="chooseRecipe(i,j)" type="button" :class="{possible:!missingParts(chooseRecipe(i,j)!,inventory).length}" :aria-label="c.name+' + '+d.name+' = '+chooseRecipe(i,j)!.name" @click="choose(i,j)"><img :src="chooseRecipe(i,j)!.image" alt="" width="30" height="30"><span>{{ chooseRecipe(i,j)!.name }}</span></button></td></tr></tbody>
       </table>
     </div>
   </section>
@@ -75,7 +84,7 @@ function choose(a:number,b:number) { selected.value=findRecipe(a,b); }
     <h2>롤체 아이템 조합 방법</h2>
     <p>일반 조합 아이템 8종은 두 개씩 결합해 36가지 완성 아이템을 만듭니다. 뒤집개와 프라이팬은 시즌별 상징 및 전략가 아이템을 만들 수 있습니다. 같은 재료 두 개도 하나의 조합으로 계산됩니다.</p>
     <h3>어떤 아이템을 먼저 만들면 좋을까요?</h3><p>물리 딜러는 공격력·공격 속도, 주문력 딜러는 주문력·마나, 탱커는 체력·방어력·마법 저항력을 우선 비교하세요. 회복 감소나 방어력 감소가 없다면 지원 역할 아이템도 고려하세요. 추천 용도는 정성적 분류이며 챔피언별 최적 장비나 승률 순위가 아닙니다.</p>
-    <h3>데이터 범위</h3><p>2026년 11월 24일 확인한 시즌18 일반 조합 기준입니다. 찬란한 아이템, 유물, 지원 전용 아이템, 비조합 상징은 제외합니다. 시즌19 변경 사항은 아직 반영하지 않았습니다. 한글 이름과 아이콘은 <a href="https://raw.communitydragon.org/latest/cdragon/tft/ko_kr.json">CommunityDragon</a> 스냅샷, 조합은 <a href="https://noxutft.com/tft-cheat-sheet">시즌18 조합 데이터</a>를 참고했습니다.</p>
+    <h3>데이터 범위</h3><p v-if="preview">미리보기는 확인된 조합만 표시합니다. 정식 패치에서 조합식이 변경될 수 있습니다.</p><p v-else>2026년 11월 24일 확인한 시즌18 일반 조합 기준입니다. 찬란한 아이템, 유물, 지원 전용 아이템, 비조합 상징은 제외합니다. 한글 이름과 아이콘은 <a href="https://raw.communitydragon.org/latest/cdragon/tft/ko_kr.json">CommunityDragon</a> 스냅샷, 조합은 <a href="https://noxutft.com/tft-cheat-sheet">시즌18 조합 데이터</a>를 참고했습니다.</p>
     <nav><a href="/tools/reroll-calculator">리롤 확률 계산기 →</a> · <a href="/tools/economy-calculator">골드·레벨업 계산기 →</a> · <a href="/items">아이템 메타 통계 →</a> · <a href="/set19">시즌19 정보 →</a></nav>
   </section>
 </article>

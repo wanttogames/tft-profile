@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { findSet19Unlock, SET19_RIOT_SOURCE } from '../content/set19';
-import { COMPONENTS, RECIPES } from '../data/itemRecipes';
+import { COMPONENTS } from '../data/itemRecipes';
+import { SET19_PREVIEW_RECIPES } from '../data/set19Preview';
+import Set19MetaLink from '../components/Set19MetaLink.vue';
 
 const boards = [
   {
@@ -22,12 +24,7 @@ const boards = [
     unlock: findSet19Unlock('ashe')!,
   },
 ];
-const recipeIds = [
-  'TFT_Item_SpearOfShojin',
-  'TFT_Item_GuinsoosRageblade',
-  'TFT_Item_GargoyleStoneplate',
-];
-const recipes = recipeIds.map((id) => RECIPES.find((recipe) => recipe.id === id)!);
+const recipes = SET19_PREVIEW_RECIPES;
 </script>
 
 <template>
@@ -108,12 +105,12 @@ const recipes = recipeIds.map((id) => RECIPES.find((recipe) => recipe.id === id)
         위 조합은 시즌19 PBE에서 확인했습니다. 계산기에 표시되는 적용 세트는 계산기 화면에서
         확인하세요.
       </p>
-      <a href="/tools/item-calculator">보유 재료로 아이템 계산하기 →</a>
+      <a href="/tools/item-calculator/set19">보유 재료로 아이템 계산하기 →</a>
     </section>
 
     <nav aria-label="시즌19 관련 기능">
       <a href="/set19/unlocks">전체 해금 도감 →</a>
-      <a href="/tier-list">메타 티어리스트 →</a>
+      <Set19MetaLink />
     </nav>
     <p class="small muted">
       출처 · <a :href="SET19_RIOT_SOURCE">Riot 공식 개요</a> ·

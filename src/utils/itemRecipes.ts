@@ -1,6 +1,6 @@
 import { RECIPES, COMPONENTS, type ItemRecipe } from '../data/itemRecipes';
-export function findRecipe(a: number, b: number): ItemRecipe | undefined {
-  return RECIPES.find(r => r.parts[0] === Math.min(a,b) && r.parts[1] === Math.max(a,b));
+export function findRecipe(a: number, b: number, recipes: readonly ItemRecipe[] = RECIPES): ItemRecipe | undefined {
+  return recipes.find(r => r.parts[0] === Math.min(a,b) && r.parts[1] === Math.max(a,b));
 }
 export function missingParts(recipe: ItemRecipe, inventory: readonly number[]): number[] {
   const stock = COMPONENTS.map((_,i) => Math.max(0, Math.floor(inventory[i] || 0)));

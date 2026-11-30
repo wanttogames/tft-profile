@@ -26,6 +26,7 @@ function levelChanged(){if(targetLevel.value<level.value)targetLevel.value=level
     <h1>롤토체스 골드·레벨업 계산기</h1>
     <p>현재 골드와 경험치, 연승·연패, 예정 지출을 입력해 다음 라운드 수입과 목표 레벨까지 필요한 경험치 구매 비용을 계산하세요.</p>
     <span class="pill">시즌 18 · 18.7 기준 · 증강체·특수 보상 별도 조정</span>
+    <p class="small muted">시즌19 경험치·골드 규칙은 정식 데이터 확인 후 적용합니다.</p>
   </header>
   <div class="econ-grid">
     <section class="panel">

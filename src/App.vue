@@ -186,6 +186,7 @@ const deckName = (key: string) =>
       <TermsOfService v-else-if="page === 'terms'" />
       <InformationPage v-else-if="information" :kind="information" />
       <RerollCalculator v-else-if="path === '/tools/reroll-calculator'" />
+      <ItemCalculator v-else-if="path === '/tools/item-calculator/set19'" preview />
       <ItemCalculator v-else-if="path === '/tools/item-calculator'" />
       <EconomyCalculator v-else-if="path === '/tools/economy-calculator'" />
       <MetaTrends v-else-if="path === TREND_PATH || path === HISTORY_PATH || trend" :kind="trend" :history="path === HISTORY_PATH" />
