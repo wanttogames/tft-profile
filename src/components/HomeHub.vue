@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import {HOME_TOOLS,HOME_ANALYSIS,HOME_LCK,HOME_HISTORY,HOME_SEASON,homeHubData} from '../data/homeHub';
+import { isSet19Live, seasonRelease } from '../data/seasonRelease';
 const hub=homeHubData();
 const toolMarks=['%','+','G'];
 const archiveMetrics=[
@@ -23,9 +24,9 @@ const archiveMetrics=[
  <div class="feature-grid">
   <section class="hub-panel season-panel" aria-labelledby="home-season-title">
    <div class="hub-heading"><div><p class="eyebrow">TFT · SET 19</p><h2 id="home-season-title">시즌19 프리즘 투어</h2></div><span class="set-mark" aria-hidden="true">19</span></div>
-   <p class="lead">신규 음악 특성부터 챔피언 해금 조건까지, 다음 시즌을 준비하는 가이드.</p>
+   <p class="lead">{{isSet19Live ? '정식 서버 시즌19 가이드 · 일부 해금 조건은 PBE 참고 정보입니다.' : '신규 음악 특성부터 챔피언 해금 조건까지, 다음 시즌을 준비하는 가이드.'}}</p>
    <div class="season-facts">
-    <div><span>발표된 출시 예정일</span><strong>{{hub.season.release.replaceAll('-','.')}}</strong></div>
+    <div><span>{{isSet19Live ? '정식 출시 패치' : '발표된 출시 예정일'}}</span><strong>{{isSet19Live ? seasonRelease.patch : hub.season.release.replaceAll('-','.')}}</strong></div>
     <div><span>수록 해금 조건</span><strong>{{hub.season.unlockCount}}종</strong></div>
    </div>
    <div class="season-links"><a v-for="(item,i) in HOME_SEASON" :key="item.href" :href="item.href" :class="{main:i===1}">{{item.label}} <span aria-hidden="true">→</span></a></div>

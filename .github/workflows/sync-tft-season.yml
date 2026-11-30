@@ -1,0 +1,78 @@
+name: TFT Season Update
+on:
+  workflow_dispatch:
+    inputs:
+      target_set:
+        description: 'Target TFT set number'
+        default: '19'
+        required: true
+      target_patch:
+        description: 'Official TFT patch (e.g. 19.1)'
+        default: '19.1'
+        required: true
+      static_version:
+        description: 'CommunityDragon live directory (latest or numeric version, not PBE)'
+        default: 'latest'
+        required: true
+      kr_live_confirmed:
+        description: 'KR live maintenance completed (operator confirmed)'
+        type: boolean
+        default: false
+      check_only:
+        description: 'Validate and build without publishing'
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: tft-season-update
+  cancel-in-progress: false
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - name: Verify KR live evidence and update local snapshots
+        run: node --import tsx scripts/sync-season.ts
+        env:
+          TARGET_SET: ${{ inputs.target_set }}
+          TARGET_PATCH: ${{ inputs.target_patch }}
+          TFT_STATIC_VERSION: ${{ inputs.static_version }}
+          KR_LIVE_CONFIRMED: ${{ inputs.kr_live_confirmed }}
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+      - run: npm test
+      - run: npm run build
+      - name: Publish validated snapshots
+        id: publish
+        if: inputs.check_only == false
+        run: |
+          git add netlify/data/tft-ko-snapshot.json src/data/season-release.json
+          if git diff --cached --quiet; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore(tft): publish validated live season catalog"
+          git push origin HEAD:main
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+      - name: Optional Cloudflare Pages deploy hook
+        if: steps.publish.outputs.changed == 'true'
+        env:
+          DEPLOY_HOOK: ${{ secrets.TFT_PAGES_DEPLOY_HOOK }}
+        run: |
+          if [ -n "$DEPLOY_HOOK" ]; then
+            curl --fail --silent --show-error --max-time 30 -X POST "$DEPLOY_HOOK" >/dev/null
+          else
+            echo "Confirm Cloudflare Pages deployment of latest main; trigger manually if needed."
+          fi

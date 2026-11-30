@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { seasonRelease } from '../data/seasonRelease';
 import { computed, onMounted, ref } from 'vue';
 import { hasTargetPatch, readinessStatus, type ReadinessData } from '../meta/readiness';
 
@@ -98,6 +99,7 @@ onMounted(load);
       </section>
       <section class="panel">
         <h2>시즌19 챔피언 데이터</h2>
+        <p class="small muted">배포 스냅샷: {{ seasonRelease.status === 'live' && seasonRelease.set === 19 ? `정식 서버 확인 · ${seasonRelease.patch} · ${seasonRelease.staticVersion}` : '출시 검증 대기' }}</p>
         <dl>
           <dt>한글 이름</dt>
           <dd>{{ data.catalog?.champions ?? '—' }}개</dd>
