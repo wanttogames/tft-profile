@@ -18,6 +18,7 @@ import { LCK_DREAM_PATH } from './data/lckDream';
 import { LCK_FA_PATH, LCK_CONTRACTS_PATH } from './data/lckContracts';
 import { LCK_COMPARE_PATH, LCK_TIMELINE_PATH } from './data/lckChanges';
 import { LCK_STOVE_PATH, findTeam } from './data/lck2027';
+import Set19Quick from './pages/Set19Quick.vue';
 import Set19Overview from './pages/Set19Overview.vue';
 import Set19Unlocks from './pages/Set19Unlocks.vue';
 import Set19UnlockDetail from './pages/Set19UnlockDetail.vue';
@@ -197,6 +198,7 @@ const deckName = (key: string) =>
       <LckChanges v-else-if="isLckChanges" :path="path" />
       <LckStove v-else-if="isLckPage" :path="path" />
       <Set19Readiness v-else-if="path === READINESS_PATH" />
+      <Set19Quick v-else-if="path === '/set19/quick'" />
       <Set19Overview v-else-if="path === '/set19'" />
       <Set19Unlocks v-else-if="path === '/set19/unlocks'" />
       <Set19UnlockDetail v-else-if="set19Slug" :slug="set19Slug" />
