@@ -3,7 +3,7 @@ import { LCK_BASE, TEAMS, POSITIONS, type Report, type Status } from './lck2027'
 
 export const LCK_FA_PATH = LCK_BASE + '/free-agents';
 export const LCK_CONTRACTS_PATH = LCK_BASE + '/contracts';
-export const CONTRACTS_CHECKED = '2026-11-26';
+export const CONTRACTS_CHECKED = '2026-11-30';
 export const GCD_SNAPSHOT = GCD.sourceDate ?? '2026-11-16 PT (수동 기준)';
 export const CONTRACT_SOURCES = {
   gcd: {label:'Riot 공식 계약 명부 (GCD)',url:'https://docs.google.com/spreadsheets/d/1Y7k5kQ2AegbuyiGwEPsa62e883FYVtHqr6UVut9RC4o/pubhtml'},

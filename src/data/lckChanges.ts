@@ -2,7 +2,7 @@
 import { LCK_BASE, TEAMS, POSITIONS, type Team } from './lck2027';
 export const LCK_COMPARE_PATH = LCK_BASE + '/compare';
 export const LCK_TIMELINE_PATH = LCK_BASE + '/timeline';
-export const CHANGES_CHECKED = '2026-11-26';
+export const CHANGES_CHECKED = '2026-11-30';
 export const BASELINE_SOURCE = 'https://lol2llm.com/en/esports/lck-2027-roster-changes';
 export const TIMELINE_SOURCE = 'https://lol-stove.ps-esports.kr/lck/timeline';
 // Last official series, final game (LCK or Worlds 2026), not the season-opening roster.
@@ -35,7 +35,9 @@ export function changeCounts(teamList: Team[] = TEAMS) {
 export type MoveKind = 'signed' | 'renewed' | 'departed';
 export const MOVE_LABEL: Record<MoveKind,string> = {signed:'영입',renewed:'재계약',departed:'결별·계약 종료'};
 export interface Move { id:string; date:string; player:string; position:string; team:string; kind:MoveKind; previousTeam?:string; source:string }
-const rows: [string,string,string,string,MoveKind,string?][] = [
+const rows: [string,string,string,string,MoveKind,string?,string?][] = [
+  ['11-28','Career','서포터','hle','signed','dk','https://x.com/HLEofficial/status/2126588934419583250'],
+  ['11-26','Kiin','탑','hle','signed','geng','https://x.com/HLEofficial/status/2125877587075588343'],
   ['11-25','Zeus','탑','t1','signed','hle'],
   ['11-25','Taeyoon','원딜','kt','signed','bfx'],
   ['11-25','Thanatos','탑','bfx','signed'],
@@ -101,9 +103,9 @@ const rows: [string,string,string,string,MoveKind,string?][] = [
   ['10-08','PerfecT','탑','kt','renewed'],
 ];
 // Curated subset of dated first-team player announcements; same-day order is not an exact timestamp.
-export const MOVES: Move[] = rows.map(([day,player,position,team,kind,previousTeam]) => ({
+export const MOVES: Move[] = rows.map(([day,player,position,team,kind,previousTeam,source = TIMELINE_SOURCE]) => ({
   id: day+'-'+team+'-'+player.toLowerCase()+'-'+kind,
-  date:'2026-'+day,player,position,team,kind,previousTeam,source:TIMELINE_SOURCE,
+  date:'2026-'+day,player,position,team,kind,previousTeam,source,
 }));
 export const teamBySlug = (slug: string) => TEAMS.find(t=>t.slug===slug);
 export function filterMoves(team = 'all', kind = 'all', query = '') {

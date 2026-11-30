@@ -1,8 +1,8 @@
-// LCK-STOVE-1: manually curated snapshot, checked 2026-11-26 KST.
+// LCK-STOVE-1: manually curated snapshot, checked 2026-11-30 KST.
 // Factual names/statuses cross-checked from the sources below; no scraped prose or images.
 export const LCK_BASE = '/esports/lck/2027';
 export const LCK_STOVE_PATH = LCK_BASE + '/stove-league';
-export const LCK_CHECKED = '2026-11-26';
+export const LCK_CHECKED = '2026-11-30';
 export const POSITIONS = ['탑', '정글', '미드', '원딜', '서포터'] as const;
 export type Status = 'signed' | 'renewed' | 'contract' | 'pending';
 export type ReportLevel = 'reported' | 'rumor';
@@ -30,8 +30,12 @@ export const TEAMS: Team[] = [
     slots: [signed('Siwoo'), signed('Sharvel'), contract('Chovy', '2027년까지 계약'), contract('Ruler', '2027년까지 계약'), signed('Cloud')],
     note: '11월 24일 듀로와 결별하고 시우·샤벨·클라우드 영입을 공식 발표했습니다. 쵸비와 룰러를 유지해 다섯 포지션이 확인됐습니다.', sources: [{label:'국민일보 · 11/24 젠지 신규 3인 영입',url:'https://www.kmib.co.kr/article/20261124502119'}] },
   { slug: 'hle', code: 'HLE', name: '한화생명e스포츠', accent: '#ff914d',
-    slots: [pending(report('Kiin', 'https://www.sheepesports.com/kr/articles/sources-canyon-expected-to-join-hle-for-lck-2027/kr')), signed('Canyon'), contract('Zeka', '2027년까지 계약'), contract('Gumayusi', '2027년까지 계약'), pending(report('Career', 'https://www.sheepesports.com/us/articles/life-and-s0nstar-join-hanwha-life-esports-coaching-staff-for-2027/en'))],
-    note: '11월 24일 캐니언 영입이 공식 발표됐습니다. 제카·구마유시와 함께 세 포지션이 확인됐으며 탑·서포터는 공식 발표를 기다립니다.' },
+    slots: [signed('Kiin'), signed('Canyon'), contract('Zeka', '2027년까지 계약'), contract('Gumayusi', '2027년까지 계약'), signed('Career')],
+    note: '11월 26일 기인, 28일 커리어 영입 발표로 다섯 포지션의 구성이 확인됐습니다.',
+    sources: [
+      {label:'한화생명 공식 X · 11/26 기인 영입',url:'https://x.com/HLEofficial/status/2125877587075588343'},
+      {label:'한화생명 공식 X · 11/28 커리어 영입',url:'https://x.com/HLEofficial/status/2126588934419583250'},
+    ] },
   { slug: 'dk', code: 'DK', name: '디플러스 기아', accent: '#60d4c7',
     slots: [signed('Doran'), signed('Kanavi', 'Lucid도 기존 계약이 남아 있음 · DRX행 보도'), renewed('ShowMaker'), renewed('Smash'), signed('Delight')],
     note: '11월 23일 딜라이트 영입 발표로 다섯 포지션의 구성원이 모두 확인됐습니다. 도란·카나비 영입과 쇼메이커·스매쉬 재계약이 핵심입니다.',
