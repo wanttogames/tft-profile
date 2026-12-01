@@ -17,6 +17,13 @@ const validation = computed(() => {
     return '—';
   return `${s.external_eligible_count} / ${s.confirm_min_samples}경기`;
 });
+const collectorLabels = {
+  success: '성공',
+  failure: '실패',
+  cancelled: '취소',
+  unknown: '결과 미확인',
+};
+
 const time = (value?: string | null) =>
   value ? new Date(value).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) + ' KST' : '—';
 
@@ -81,6 +88,11 @@ onMounted(load);
       <section class="panel">
         <h2>시즌19 경기 수집</h2>
         <dl>
+          <dt>Collector 마지막 완료 실행</dt>
+          <dd>
+            {{ data.collector ? collectorLabels[data.collector.status] : '실행 상태 조회 불가' }}
+            <template v-if="data.collector"> · {{ time(data.collector.runAt) }}</template>
+          </dd>
           <dt>최근 7일 저장 완료</dt>
           <dd>{{ data.collection?.count ?? '—' }}경기</dd>
           <dt>패치 번호 미확인</dt>

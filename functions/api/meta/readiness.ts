@@ -1,4 +1,5 @@
 import type { ApiContext } from '../../../server/env';
+import { readCollectorHealth } from '../../../server/lib/collectorHealth';
 import { catalogReadiness } from '../../../server/lib/staticData';
 import { TARGET_SET, type ReadinessData } from '../../../src/meta/readiness';
 import { onRequest as readSummary } from './summary';
@@ -61,14 +62,16 @@ function readCollection({ env }: ApiContext) {
 export async function onRequest(context: ApiContext): Promise<Response> {
   const response = await readSummary(context);
   if (!response.ok) return response;
-  const [collection, catalog] = await Promise.allSettled([
+  const [collection, catalog, collector] = await Promise.allSettled([
     Promise.resolve().then(() => readCollection(context)),
     catalogReadiness(TARGET_SET, context.env.TFT_STATIC_VERSION),
+    readCollectorHealth(),
   ]);
   return Response.json(
     {
       summary: (await response.json()) as ReadinessData['summary'],
       collection: collection.status === 'fulfilled' ? collection.value : null,
+      collector: collector.status === 'fulfilled' ? collector.value : null,
       catalog: catalog.status === 'fulfilled' ? catalog.value : null,
     } satisfies ReadinessData,
     { headers: { 'Cache-Control': 'public, max-age=60' } },

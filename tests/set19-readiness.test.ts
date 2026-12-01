@@ -15,6 +15,9 @@ const { summary } = vi.hoisted(() => ({
 }));
 vi.mock('../functions/api/meta/summary', () => ({ onRequest: async () => Response.json(summary) }));
 vi.mock('../server/lib/staticData', () => ({ catalogReadiness: async () => ({ champions: 12 }) }));
+vi.mock('../server/lib/collectorHealth', () => ({
+  readCollectorHealth: async () => ({ status: 'failure', runAt: '2026-12-02T10:00:00Z' }),
+}));
 afterEach(() => vi.unstubAllGlobals());
 
 it('does not mistake an older aggregate or a current preview for a confirmed Set 19 aggregate', () => {
@@ -68,7 +71,7 @@ it('counts only complete KR ranked Set 19 matches without returning identifiers'
     env: { SUPABASE_URL: 'https://test.example', SUPABASE_SECRET_KEY: 'private' },
   };
   const result = await onRequest(context);
-  expect(await result.json()).toMatchObject({ collection: { count: 3, unknownVersion: 2 } });
+  expect(await result.json()).toMatchObject({ collection: { count: 3, unknownVersion: 2 }, collector: { status: 'failure' } });
   await onRequest(context);
   expect(fetcher).toHaveBeenCalledTimes(2);
 });

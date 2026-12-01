@@ -1,3 +1,4 @@
+import type { CollectorHealth } from '../../server/lib/collectorHealth';
 import type { MetaData } from '../types/meta';
 
 export const READINESS_PATH = '/set19/readiness';
@@ -5,6 +6,7 @@ export const TARGET_SET = 19;
 export type ReadinessData = {
   summary: MetaData['summary'];
   collection: { count: number; unknownVersion: number; latest: string | null } | null;
+  collector?: CollectorHealth | null;
   catalog: {
     source: string;
     version: string;
