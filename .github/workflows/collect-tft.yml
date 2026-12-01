@@ -36,3 +36,5 @@ jobs:
           PLAYERS_LIMIT: ${{ inputs.players_limit || vars.PLAYERS_LIMIT || '20' }}
           MATCHES_PER_PLAYER: ${{ inputs.matches_per_player || vars.MATCHES_PER_PLAYER || '10' }}
           RIOT_REQUEST_DELAY_MS: ${{ vars.RIOT_REQUEST_DELAY_MS || '1400' }}
+          COLLECTOR_COLLECTION_MINUTES: ${{ vars.COLLECTOR_COLLECTION_MINUTES || '18' }}
+          COLLECTOR_RIOT_REQUEST_LIMIT: ${{ vars.COLLECTOR_RIOT_REQUEST_LIMIT || '100' }}

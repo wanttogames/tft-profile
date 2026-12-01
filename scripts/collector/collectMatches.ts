@@ -1,5 +1,5 @@
 import { logError, responseShape, protect, redact } from './diagnostics';
-import { fatal, safeError, type RiotClient } from './riot';
+import { fatal, RiotBudgetExhausted, safeError, type RiotClient } from './riot';
 import type { Store } from './supabase';
 import type { Player } from './collectPlayers';
 import { normalizeMatch, saveNormalizedMatch, MatchSkipped } from './saveMatch';
@@ -16,17 +16,21 @@ export async function collectMatches(
     'Candidate matches': 0,
     'Existing matches': 0,
     'New matches': 0,
+    'Deferred matches': 0,
+    'Deferred player scans': 0,
+    'Collection limit': 'none',
     'Saved matches': 0,
     'Failed matches': 0,
     'Skipped matches': 0,
     'Failed player scans': 0,
     'Patch unresolved matches': 0,
   };
-  for (const player of players) {
+  const windowStart = Math.floor((Date.now() - 7 * 86400000) / 1000);
+  for (const [index, player] of players.entries()) {
     protect(player.puuid);
     try {
       const list = await riot.get(
-        `/tft/match/v1/matches/by-puuid/${encodeURIComponent(player.puuid)}/ids?start=0&count=${count}`,
+        `/tft/match/v1/matches/by-puuid/${encodeURIComponent(player.puuid)}/ids?start=0&count=${count}&startTime=${windowStart}`,
       );
       if (!Array.isArray(list) || list.some((id) => typeof id !== 'string' || !/^KR_\d+$/.test(id)))
         throw new Error('Invalid match IDs');
@@ -35,6 +39,11 @@ export async function collectMatches(
         last_scanned_at: new Date().toISOString(),
       });
     } catch (error) {
+      if (error instanceof RiotBudgetExhausted) {
+        result['Deferred player scans'] = players.length - index;
+        result['Collection limit'] = error.reason;
+        break;
+      }
       logError(error, { stage: 'Player ID scan / last_scanned_at update' });
       if (fatal(error)) throw error;
       result['Failed player scans']++;
@@ -50,7 +59,7 @@ export async function collectMatches(
   let versionLogged = false;
   let patchWarningLogged = false;
   const failures: Record<string, number> = {};
-  for (const id of fresh) {
+  for (const [index, id] of fresh.entries()) {
     let raw: unknown;
     let stage = 'Riot Match Detail request';
     try {
@@ -91,6 +100,11 @@ export async function collectMatches(
       } else if (status === 'existing') result['Existing matches']++;
       else result['Skipped matches']++;
     } catch (error) {
+      if (error instanceof RiotBudgetExhausted) {
+        result['Deferred matches'] = fresh.length - index;
+        result['Collection limit'] = error.reason;
+        break;
+      }
       if (error instanceof MatchSkipped) {
         result['Skipped matches']++;
         console.log('[MATCH SKIPPED]', redact(error.context));

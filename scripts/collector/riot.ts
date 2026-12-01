@@ -13,21 +13,38 @@ export class HttpError extends StageError {
     });
   }
 }
+export class RiotBudgetExhausted extends Error {
+  constructor(public readonly reason: 'time' | 'requests') {
+    super(`Riot collection budget reached: ${reason}`);
+  }
+}
+
 export const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
 // Sequential caller + spacing on EVERY attempt; 429 applies to subsequent requests too.
 export class RiotClient {
   private cooldown = 0;
+  private requests = 0;
   constructor(
     private key: string,
     private delayMs = 1400,
     private fetcher = fetch,
     private wait = sleep,
+    private budget?: { deadline: number; maxRequests: number },
   ) {
     protect(key);
   }
   async get(path: string, platform = false): Promise<unknown> {
     for (let attempt = 0; attempt < 4; attempt++) {
-      await this.wait(Math.max(this.delayMs, this.cooldown));
+      const delay = Math.max(this.delayMs, this.cooldown);
+      if (this.budget) {
+        if (this.requests >= this.budget.maxRequests) throw new RiotBudgetExhausted('requests');
+        if (Date.now() + delay + 20000 > this.budget.deadline)
+          throw new RiotBudgetExhausted('time');
+      }
+      await this.wait(delay);
+      if (this.budget && Date.now() + 20000 > this.budget.deadline)
+        throw new RiotBudgetExhausted('time');
+      this.requests++;
       this.cooldown = 0;
       let response: Response;
       try {

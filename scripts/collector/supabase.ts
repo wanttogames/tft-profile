@@ -50,10 +50,11 @@ export class Store {
         }
       }
       if ((response.status >= 500 || response.status === 429) && attempt < attempts - 1) {
-        await sleep(
-          Math.max(1000 * 2 ** attempt, Number(response.headers.get('retry-after') ?? 0) * 1000),
-        );
-        continue;
+        const retryAfter = Number(response.headers.get('retry-after') ?? 0) * 1000;
+        if (Number.isFinite(retryAfter) && retryAfter <= 30000) {
+          await sleep(Math.max(1000 * 2 ** attempt, retryAfter));
+          continue;
+        }
       }
       const bodyText = await response.text();
       let data: Record<string, unknown>;

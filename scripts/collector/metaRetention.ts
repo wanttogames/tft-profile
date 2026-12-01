@@ -28,6 +28,7 @@ async function logSize(store: Client, phase: string) {
 export async function maintainMeta(
   store: Client,
   result: Parameters<typeof collectorExitCode>[0],
+  cleanupDeadline = Infinity,
 ): Promise<boolean> {
   await logSize(store, 'before');
   try {
@@ -48,7 +49,7 @@ export async function maintainMeta(
     }
     try {
       // Bounded work per invocation; remaining rows are handled next successful batch.
-      for (let batch = 0; batch < 100; batch++) {
+      for (let batch = 0; batch < 100 && Date.now() + 30000 < cleanupDeadline; batch++) {
         const cleaned = (await store.request(
           'rpc/cleanup_tft_meta_data',
           'POST',

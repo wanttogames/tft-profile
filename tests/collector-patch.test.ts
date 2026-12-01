@@ -93,7 +93,7 @@ describe('best-effort patch extraction', () => {
       expect(
         riot.get.mock.calls
           .filter((c) => c[0].includes('by-puuid'))
-          .every((c) => c[0].endsWith('count=2')),
+          .every((c) => c[0].includes('count=2&startTime=')),
       ).toBe(true);
     } finally {
       log.mockRestore();
