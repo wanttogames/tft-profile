@@ -3,10 +3,10 @@ import { fatal, RiotBudgetExhausted, safeError, type RiotClient } from './riot';
 import type { Store } from './supabase';
 import type { Player } from './collectPlayers';
 import { normalizeMatch, saveNormalizedMatch, MatchSkipped } from './saveMatch';
-export async function collectMatches(
+export async function collectMatches<ScanPlayer extends Pick<Player, 'puuid'>>(
   riot: RiotClient,
   store: Store,
-  players: Player[],
+  players: ScanPlayer[],
   observed: Map<string, Player>,
   count: number,
 ) {

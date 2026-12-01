@@ -129,8 +129,25 @@ describe('collector networking and orchestration', () => {
       store as unknown as Store,
       2,
     );
-    expect(result.players.map((p) => p.current_tier)).toEqual(['CHALLENGER', 'GRANDMASTER']);
+    expect(Array.from(result.observed.values(), (p) => p.current_tier)).toEqual([
+      'CHALLENGER',
+      'GRANDMASTER',
+    ]);
     expect(store.request.mock.calls[0]![2][0]).not.toHaveProperty('collected_at');
+  });
+  it('scans tracked players when both ladders are unavailable without rewriting their ranks', async () => {
+    const riot = { get: vi.fn().mockResolvedValueOnce({}).mockResolvedValueOnce({ entries: [] }) };
+    const store = { request: vi.fn().mockResolvedValue([{ puuid: 'tracked-player' }]) };
+    const result = await collectPlayers(
+      riot as unknown as RiotClient,
+      store as unknown as Store,
+      2,
+    );
+    expect(result.players).toEqual([{ puuid: 'tracked-player' }]);
+    expect(result.observed.size).toBe(0);
+    expect(store.request).toHaveBeenCalledExactlyOnceWith(
+      expect.stringContaining('is_tracked=eq.true'),
+    );
   });
   it('requires secrets and enforces conservative defaults', () => {
     expect(() => config({})).toThrow('Missing environment variable');
