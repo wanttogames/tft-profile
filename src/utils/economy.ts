@@ -3,6 +3,11 @@
 export const LEVELS = [2, 3, 4, 5, 6, 7, 8, 9, 10] as const;
 export const XP_TO_REACH_LEVEL = [0, 0, 2, 2, 6, 10, 20, 36, 56, 68, 68] as const;
 export const TOTAL_XP_FOR_LEVEL = [0, 0, 2, 4, 10, 20, 40, 76, 132, 200, 268] as const;
+// Riot 19.1 raises only the level 7 → 8 entry in the XP ladder.
+export const SET19_XP_TO_REACH_LEVEL = XP_TO_REACH_LEVEL.map((xp, level) => level === 8 ? 60 : xp);
+export const SET19_TOTAL_XP_FOR_LEVEL = SET19_XP_TO_REACH_LEVEL.map(
+  (_, level) => SET19_XP_TO_REACH_LEVEL.slice(0, level + 1).reduce<number>((total, xp) => total + xp, 0),
+);
 export const XP_PER_PURCHASE = 4;
 export type StreakType = 'none' | 'win' | 'loss';
 export type CombatResult = 'win' | 'loss' | 'pve';
@@ -51,23 +56,25 @@ export function roundUpXpPurchase(xp: number): number {
   const safeXp = Math.max(0, Math.ceil(Number.isFinite(xp) ? xp : 0));
   return Math.ceil(safeXp / XP_PER_PURCHASE) * XP_PER_PURCHASE;
 }
-export function calculateLevelPlan(input: LevelPlanInput) {
+export function calculateLevelPlan(input: LevelPlanInput, set: 18 | 19 = 18) {
+  const xpToReach = set === 19 ? SET19_XP_TO_REACH_LEVEL : XP_TO_REACH_LEVEL;
+  const totalXp = set === 19 ? SET19_TOTAL_XP_FOR_LEVEL : TOTAL_XP_FOR_LEVEL;
   const gold = Math.max(0, Math.floor(Number.isFinite(input.gold) ? input.gold : 0));
   const level = Math.max(1, Math.min(10, Math.floor(input.level || 1)));
   const targetLevel = Math.max(level, Math.min(10, Math.floor(input.targetLevel || level)));
-  const maxCurrentXp = level < 10 ? XP_TO_REACH_LEVEL[level + 1] - 1 : 0;
+  const maxCurrentXp = level < 10 ? xpToReach[level + 1] - 1 : 0;
   const currentXp = Math.max(0, Math.min(maxCurrentXp, Math.floor(input.currentXp || 0)));
   const waitRounds = Math.max(0, Math.min(99, Math.floor(input.waitRounds || 0)));
   const passiveXpPerRound = Math.max(0, Math.min(20, Math.floor(input.passiveXpPerRound || 0)));
-  const requiredXpNow = Math.max(0, TOTAL_XP_FOR_LEVEL[targetLevel] - TOTAL_XP_FOR_LEVEL[level] - currentXp);
+  const requiredXpNow = Math.max(0, totalXp[targetLevel] - totalXp[level] - currentXp);
   const passiveXp = waitRounds * passiveXpPerRound;
   const remainingXpAfterWait = Math.max(0, requiredXpNow - passiveXp);
   const immediatePurchaseXp = roundUpXpPurchase(requiredXpNow);
   const afterWaitPurchaseXp = roundUpXpPurchase(remainingXpAfterWait);
   return {
     gold, level, currentXp, targetLevel, waitRounds, passiveXpPerRound,
-    currentTotalXp: TOTAL_XP_FOR_LEVEL[level] + currentXp,
-    targetTotalXp: TOTAL_XP_FOR_LEVEL[targetLevel],
+    currentTotalXp: totalXp[level] + currentXp,
+    targetTotalXp: totalXp[targetLevel],
     requiredXpNow, passiveXp, remainingXpAfterWait,
     immediatePurchaseXp, immediateGoldCost: immediatePurchaseXp,
     immediatePurchases: immediatePurchaseXp / XP_PER_PURCHASE,

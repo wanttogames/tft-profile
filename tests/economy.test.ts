@@ -69,3 +69,11 @@ describe('TFT-ECON-1 Set 18 economy', () => {
     expect(result.winBonus).toBe(0);
   });
 });
+
+it('uses 19.1 XP both for level progress and cumulative targets', () => {
+  const input = { gold: 60, level: 7, currentXp: 58, targetLevel: 8, waitRounds: 0, passiveXpPerRound: 2 };
+  expect(calculateLevelPlan(input, 19)).toMatchObject({
+    currentXp: 58, requiredXpNow: 2, immediateGoldCost: 4, targetTotalXp: 136,
+  });
+  expect(calculateLevelPlan({ ...input, currentXp: 0, targetLevel: 10 }, 19).targetTotalXp).toBe(272);
+});

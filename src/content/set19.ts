@@ -22,6 +22,7 @@ export interface Set19Guide {
 }
 export const SET19_RELEASE_DATE = '2026-12-02';
 export const SET19_PBE_VERIFIED_DATE = '2026-11-20';
+export const SET19_PATCH_NOTES = 'https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/';
 export const SET19_RIOT_SOURCE =
   'https://teamfighttactics.leagueoflegends.com/ko-kr/news/media/tft-set-19-prismatic-tour-overview/';
 export const SET19_PBE_SOURCE =

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue';
-import { BASE_INCOME_PRESETS, LEVELS, TOTAL_XP_FOR_LEVEL, XP_TO_REACH_LEVEL, calculateLevelPlan, calculateRoundIncome, type CombatResult, type StreakType } from '../utils/economy';
+import { BASE_INCOME_PRESETS, LEVELS, SET19_TOTAL_XP_FOR_LEVEL, SET19_XP_TO_REACH_LEVEL, calculateLevelPlan, calculateRoundIncome, type CombatResult, type StreakType } from '../utils/economy';
+import { SET19_PATCH_NOTES } from '../content/set19';
 const gold=ref(50), level=ref(7), currentXp=ref(0), targetLevel=ref(8);
 const waitRounds=ref(2), passiveXpPerRound=ref(2);
 const basePreset=ref('standard'), customBaseIncome=ref(5), plannedSpend=ref(0);
@@ -8,11 +9,11 @@ const streakType=ref<StreakType>('win'), streakLength=ref(5), nextCombat=ref<Com
 const interestEnabled=ref(true), interestCap=ref(5);
 const baseIncome=computed(()=>BASE_INCOME_PRESETS.find(p=>p.value===basePreset.value)?.income??5);
 const effectiveBaseIncome=computed(()=>basePreset.value==='custom'?Math.max(0,Math.min(20,customBaseIncome.value||0)):baseIncome.value);
-const maxCurrentXp=computed(()=>level.value<10?XP_TO_REACH_LEVEL[level.value+1]-1:0);
-const progress=computed(()=>level.value<10?Math.min(100,currentXp.value/XP_TO_REACH_LEVEL[level.value+1]*100):100);
-const plan=computed(()=>calculateLevelPlan({gold:gold.value,level:level.value,currentXp:currentXp.value,targetLevel:targetLevel.value,waitRounds:waitRounds.value,passiveXpPerRound:passiveXpPerRound.value}));
+const maxCurrentXp=computed(()=>level.value<10?SET19_XP_TO_REACH_LEVEL[level.value+1]-1:0);
+const progress=computed(()=>level.value<10?Math.min(100,currentXp.value/SET19_XP_TO_REACH_LEVEL[level.value+1]*100):100);
+const plan=computed(()=>calculateLevelPlan({gold:gold.value,level:level.value,currentXp:currentXp.value,targetLevel:targetLevel.value,waitRounds:waitRounds.value,passiveXpPerRound:passiveXpPerRound.value}, 19));
 const income=computed(()=>calculateRoundIncome({currentGold:gold.value,plannedSpend:plannedSpend.value,baseIncome:effectiveBaseIncome.value,streakType:streakType.value,streakLength:streakLength.value,nextCombat:nextCombat.value,interestEnabled:interestEnabled.value,interestCap:interestCap.value}));
-const rows=computed(()=>LEVELS.map(l=>({level:l,xp:XP_TO_REACH_LEVEL[l],total:TOTAL_XP_FOR_LEVEL[l],cost:Math.ceil(XP_TO_REACH_LEVEL[l]/4)*4})));
+const rows=computed(()=>LEVELS.map(l=>({level:l,xp:SET19_XP_TO_REACH_LEVEL[l],total:SET19_TOTAL_XP_FOR_LEVEL[l],cost:Math.ceil(SET19_XP_TO_REACH_LEVEL[l]/4)*4})));
 const interestBands=computed(()=>Array.from({length:Math.floor(Math.min(10,Math.max(0,interestCap.value)))+1},(_,i)=>i*10));
 const streakLabel=computed(()=>income.value.streakType==='none'?'연속 기록 없음':(income.value.streakType==='win'?'연승 ':'연패 ')+income.value.streakLength+'회');
 const fmt=(n:number)=>Math.round(n).toLocaleString('ko-KR')+'G';
@@ -22,11 +23,11 @@ function levelChanged(){if(targetLevel.value<level.value)targetLevel.value=level
 <template>
 <article class="econ-page">
   <header class="econ-hero">
-    <p class="eyebrow">TFT TOOLS · SET 18 · ECONOMY</p>
+    <p class="eyebrow">TFT TOOLS · SET 19 · ECONOMY</p>
     <h1>롤토체스 골드·레벨업 계산기</h1>
     <p>현재 골드와 경험치, 연승·연패, 예정 지출을 입력해 다음 라운드 수입과 목표 레벨까지 필요한 경험치 구매 비용을 계산하세요.</p>
-    <span class="pill">시즌 18 · 18.7 기준 · 증강체·특수 보상 별도 조정</span>
-    <p class="small muted">시즌19 경험치·골드 규칙은 정식 데이터 확인 후 적용합니다.</p>
+    <span class="pill">시즌19 · 19.1 경험치 기준 · 증강체·특수 보상 별도 조정</span>
+    <p class="small muted">7→8레벨 필요 경험치를 56에서 60으로 반영했습니다. <a :href="SET19_PATCH_NOTES">Riot 19.1 패치 노트</a></p>
   </header>
   <div class="econ-grid">
     <section class="panel">
@@ -34,12 +35,12 @@ function levelChanged(){if(targetLevel.value<level.value)targetLevel.value=level
       <div class="fields">
         <label>현재 보유 골드<div class="unit"><input v-model.number="gold" type="number" min="0" max="999"><span>G</span></div></label>
         <label>현재 레벨<select v-model.number="level" @change="levelChanged"><option v-for="l in [1,...LEVELS]" :key="l" :value="l">{{l}}레벨</option></select></label>
-        <label>현재 레벨 경험치<div class="unit"><input v-model.number="currentXp" type="number" min="0" :max="maxCurrentXp" :disabled="level===10" @change="currentXp=Math.max(0,Math.min(maxCurrentXp,currentXp))"><span>XP</span></div><small v-if="level<10">다음 레벨까지 {{Math.max(0,XP_TO_REACH_LEVEL[level+1]-currentXp)}} XP</small><small v-else>최대 레벨</small></label>
+        <label>현재 레벨 경험치<div class="unit"><input v-model.number="currentXp" type="number" min="0" :max="maxCurrentXp" :disabled="level===10" @change="currentXp=Math.max(0,Math.min(maxCurrentXp,currentXp))"><span>XP</span></div><small v-if="level<10">다음 레벨까지 {{Math.max(0,SET19_XP_TO_REACH_LEVEL[level+1]-currentXp)}} XP</small><small v-else>최대 레벨</small></label>
         <label>목표 레벨<select v-model.number="targetLevel"><option v-for="l in LEVELS" :key="l" :value="l" :disabled="l<level">{{l}}레벨</option></select></label>
         <label>자연 경험치를 받을 라운드 수<input v-model.number="waitRounds" type="number" min="0" max="20"></label>
         <label>라운드당 자연 경험치<div class="unit"><input v-model.number="passiveXpPerRound" type="number" min="0" max="10"><span>XP</span></div></label>
       </div>
-      <div v-if="level<10" class="progress"><span>현재 레벨 진행도</span><b>{{currentXp}} / {{XP_TO_REACH_LEVEL[level+1]}} XP</b><div class="track"><i :style="{width:progress+'%'}"></i></div></div>
+      <div v-if="level<10" class="progress"><span>현재 레벨 진행도</span><b>{{currentXp}} / {{SET19_XP_TO_REACH_LEVEL[level+1]}} XP</b><div class="track"><i :style="{width:progress+'%'}"></i></div></div>
       <p class="hint">자연 경험치는 기본 2XP/라운드로 설정했어. 이 값은 참고용 기본값이며, 증강체·특수 이벤트·세트 변경으로 달라지면 직접 수정해.</p>
     </section>
     <section class="panel result" aria-live="polite">
@@ -87,7 +88,7 @@ function levelChanged(){if(targetLevel.value<level.value)targetLevel.value=level
     <p class="hint">예정 지출을 먼저 차감한 잔액으로 이자를 계산해. 예상 전투 결과 반영: {{streakLabel}}. {{nextCombat==='pve'?'몬스터 전투는 승리 골드 보너스를 지급하지 않으며 연속 기록을 유지하는 것으로 계산해.':'플레이어 전투 승리 시 +1G, 패배 시 +0G로 계산해.'}}</p>
   </section>
   <section class="panel">
-    <h2>시즌18 레벨별 경험치표</h2><p class="small muted">각 레벨 진입에 필요한 XP와 해당 구간만 4XP 구매 단위로 채울 때의 골드 비용이야.</p>
+    <h2>시즌19 레벨별 경험치표</h2><p class="small muted">각 레벨 진입에 필요한 XP와 해당 구간만 4XP 구매 단위로 채울 때의 골드 비용이야.</p>
     <div class="table-scroll"><table><thead><tr><th>목표 레벨</th><th>필요 XP</th><th>레벨 1부터 누적 XP</th><th>해당 구간 구매 비용</th></tr></thead>
       <tbody><tr v-for="r in rows" :key="r.level" :class="{active:r.level===targetLevel}"><th>{{r.level}}레벨</th><td>{{r.xp}} XP</td><td>{{r.total}} XP</td><td>{{r.cost}}G</td></tr></tbody></table></div>
   </section>
@@ -101,11 +102,11 @@ function levelChanged(){if(targetLevel.value<level.value)targetLevel.value=level
     <h3>이자 50골드를 유지해야 하나요?</h3><p>일반 규칙에서 보유 골드 10·20·30·40·50G 구간마다 이자가 1G씩 늘고, 50G부터 최대 5G를 받아. 49G와 50G는 다음 라운드 이자 1G 차이가 나므로, 구매나 리롤 전에 이자 손실과 전력 강화를 비교해.</p>
     <h3>연승과 연패 보너스는 얼마인가요?</h3><p>시즌18 기준 2~4연속은 1G, 5연속은 2G, 6연속 이상은 3G야. 승리와 패배 모두 같은 연속 보너스 표를 사용해. 다만 연패 운영은 체력 손실을 동반하므로 골드만 보고 결정하면 안 돼.</p>
     <h3>언제 레벨업하는 게 좋을까요?</h3><p>레벨업 타이밍은 조합, 현재 체력, 연승 여부, 다음 상점 확률에 따라 달라져. 이 계산기는 목표 레벨까지 필요한 XP와 자연 경험치를 반영한 구매 비용을 보여주지만, 특정 라운드의 레벨업을 정답으로 단정하지 않아.</p>
-    <p class="hint">18.7은 2026년 11월 17일 적용된 시즌18 최신 패치야. 공식 패치 노트에는 XP 비용 조정이 없어, 18.6까지 확인된 레벨별 XP 표를 그대로 사용해.</p>
+    <p class="hint">19.1 공식 노트의 7→8레벨 경험치 변경을 누적 경험치와 구매 비용에도 반영했습니다.</p>
     <h3>계산에 포함되지 않는 항목</h3><p>증강체의 즉시 골드·XP 지급, 위습·조우·PvE 전리품, 판매 수익, 특수 이자 효과, 라운드별 추가 보상은 자동으로 추정하지 않아. 기본 수입과 자연 경험치는 직접 수정할 수 있으니 실제 게임 화면과 다른 경우 입력값을 맞춰 사용해.</p>
     <nav class="links"><a href="/tools/reroll-calculator">리롤 확률 계산기 →</a><a href="/tools/item-calculator">아이템 조합 계산기 →</a><a href="/meta">메타 통계 →</a><a href="/set19">시즌19 정보 →</a></nav>
     <div class="sources"><span>데이터 참고</span><a href="https://senseos.gg/guides/tft/xp-per-level/" target="_blank" rel="noopener noreferrer">레벨별 XP 기준</a><a href="https://senseos.gg/guides/tft/gold-interest-and-streaks/" target="_blank" rel="noopener noreferrer">이자·연승·연패 규칙</a><a href="https://topmeta.gg/en/tables/economy/" target="_blank" rel="noopener noreferrer">라운드 기본 수입 참고</a><a href="https://www.tftclimb.com/cheatsheet/tft-shop-odds" target="_blank" rel="noopener noreferrer">라운드당 자연 XP 참고</a><a href="https://teamfighttactics.leagueoflegends.com/en-sg/news/game-updates/teamfight-tactics-patch-18-7/" target="_blank" rel="noopener noreferrer">Riot 18.7 공식 패치 노트</a><a href="https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-18-2/" target="_blank" rel="noopener noreferrer">Riot 18.2 패치 노트</a></div>
-    <p class="disclaimer">TFT Profile은 Riot Games와 제휴하거나 후원·승인받은 공식 서비스가 아니야. 수치는 시즌18 일반 규칙을 기준으로 한 참고값이며, 패치·증강체·특수 모드에 따라 실제 게임과 다를 수 있어.</p>
+    <p class="disclaimer">TFT Profile은 Riot Games와 제휴하거나 후원·승인받은 공식 서비스가 아니야. 경험치는 19.1 기준이며, 라운드 수입과 연승·연패 보너스는 기존 일반 규칙의 참고값입니다.</p>
   </section>
 </article>
 </template>

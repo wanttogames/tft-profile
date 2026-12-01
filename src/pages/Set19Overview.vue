@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { isSet19Live, seasonRelease } from '../data/seasonRelease';
 import Set19MetaLink from '../components/Set19MetaLink.vue';
-import { SET19_FEATURED_SLUGS, SET19_GUIDES, SET19_TRAITS, SET19_RIOT_SOURCE, findSet19Unlock } from '../content/set19';
+import { SET19_FEATURED_SLUGS, SET19_GUIDES, SET19_TRAITS, SET19_PATCH_NOTES, SET19_RIOT_SOURCE, findSet19Unlock } from '../content/set19';
 const featured=SET19_FEATURED_SLUGS.map(slug=>findSet19Unlock(slug)).filter((value):value is NonNullable<typeof value>=>!!value);
 </script>
 <template>
@@ -56,10 +56,11 @@ const featured=SET19_FEATURED_SLUGS.map(slug=>findSet19Unlock(slug)).filter((val
     <h2>시즌19은 언제 시작하나요?</h2>
     <p v-if="isSet19Live">한국 랭크 경기와 공식 패치 정보로 정식 서버 출시를 확인했습니다. 메타 집계 검증 및 개별 PBE 정보 확인은 별도로 진행됩니다.</p>
     <p>Riot Games가 발표한 프리즘 투어 출시일은 <strong>2026년 12월 2일</strong>입니다. 한국 랭크 실전 데이터 준비 여부는 상단의 시즌19 메타 링크에서 확인할 수 있습니다.</p>
+    <p><a :href="SET19_PATCH_NOTES">Riot 19.1 공식 패치 노트</a>에서 해금 공통 규칙과 7→8레벨 경험치 변경을 확인할 수 있습니다. <a href="/tools/economy-calculator">시즌19 경험치 계산기 →</a></p>
     <h2>해금 챔피언은 어떻게 얻나요?</h2>
     <p>32종의 특정 챔피언은 게임마다 고유한 조건을 달성해야 상점에 나옵니다. 예를 들어 티버는 아이템을 장착한 2성 애니, 모데카이저는 펜타킬 유닛들의 별 등급 합계가 조건입니다. 해금이 완료되었다면 바로 다음 상점부터 등장할 수 있습니다. 개별 조건과 PBE 기준 숫자는 도감에서 확인하세요.</p>
     <h2>공식 정보와 PBE 데이터는 무엇이 다른가요?</h2>
-    <p>Riot의 시즌19 개요에 직접 제시된 내용에는 '공식 발표'를, 외부 PBE 추적 자료로 확인한 게임 내 조건에는 'PBE 임시 정보'를 표시했습니다. PBE 수치는 출시 직전까지 바뀔 수 있으므로 19.1 패치 노트가 공개되면 다시 확인해야 합니다.</p>
+    <p>Riot의 시즌19 개요에 직접 제시된 내용에는 '공식 발표'를, 외부 PBE 추적 자료로 확인한 게임 내 조건에는 'PBE 임시 정보'를 표시했습니다. 개별 해금 조건과 조합은 한국 정식 서버에서 확인되는 항목부터 갱신합니다.</p>
     <p class="tour-source">기준: 2026년 11월 21일 · <a :href="SET19_RIOT_SOURCE" target="_blank" rel="noopener noreferrer">Riot Games 시즌19 공식 발표 전문</a></p>
   </section>
 </article>
