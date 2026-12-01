@@ -18,6 +18,7 @@ const featured=SET19_FEATURED_SLUGS.map(slug=>findSet19Unlock(slug)).filter((val
     </div>
     <div class="tour-cta">
       <a class="tour-main-link" href="/set19/quick">시즌19 첫 판 가이드 →</a>
+      <a class="tour-main-link" href="/set19/comps">시즌19 덱 전환 가이드 →</a>
       <a href="/set19/unlocks">32종 해금 조건 확인 →</a>
       <Set19MetaLink />
       <a href="#tour-features">시즌19 핵심 변경점</a>

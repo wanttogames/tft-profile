@@ -109,6 +109,7 @@ const recipes = SET19_PREVIEW_RECIPES;
     </section>
 
     <nav aria-label="시즌19 관련 기능">
+      <a href="/set19/comps">티버·애쉬 덱 전환 가이드 →</a>
       <a href="/set19/unlocks">전체 해금 도감 →</a>
       <Set19MetaLink />
     </nav>

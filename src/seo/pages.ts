@@ -90,6 +90,7 @@ export const PUBLIC_PAGES = {
     description: '롤체 골드 계산기. 보유 골드와 이자, 연승·연패 보너스, 라운드 수입을 계산하고 자연 경험치를 반영해 목표 레벨업 비용을 확인하세요.',
   },
   '/set19/quick': { title: '롤토체스 시즌19 첫 판 가이드 - 운영·초반 조합·해금 | TFT Profile', description: '프리즘 투어 첫 판에서 스테이지별 운영 순서, 초반 조합과 아이템, 애니·티버와 애쉬 해금 준비를 확인하세요.' },
+  '/set19/comps': { title: '롤토체스 시즌19 덱 전환 가이드 - 티버·애쉬 | TFT Profile', description: '시즌19 티버·애쉬 덱의 초반 보드, 아이템 우선순위, 해금과 중반 전환, 대체 기물을 확인하세요.' },
   '/set19/readiness': { title: '롤토체스 시즌19 메타 전환 점검 | TFT Profile', description: '한국 랭크 경기 수집, 패치 검증, 챔피언 이름·아이콘·코스트 데이터 준비 상태를 확인하세요.' },
   '/set19': {
     title: '롤토체스 시즌19 프리즘 투어 - 출시일·특성·해금 챔피언 | TFT Profile',
