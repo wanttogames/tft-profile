@@ -38,13 +38,15 @@ describe('server static data delivery', () => {
     expect(result.warnings).toEqual([]);
     expect(displayName(result.assets, 'unit', 'DA_18_Sejuani', 18)).toBe('세주아니');
   });
-  it('retains Korean mappings on refresh network failure', async () => {
+  it('retains Korean mappings after snapshot TTL', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(Date.parse(snapshot.fetchedAt) + 2 * 24 * 60 * 60 * 1000);
     vi.stubGlobal('fetch', vi.fn().mockRejectedValue(new Error('offline')));
     const result = await loadGameAssets(games());
     expect(displayName(result.assets, 'item', 'TFT_Item_InfinityEdge')).toBe('무한의 대검');
-    expect(result.warnings.some((w) => w.includes('갱신에 실패'))).toBe(true);
+    expect(result.warnings.some((w) => w.includes('갱신에 실패'))).toBe(
+      snapshot.source.startsWith('https://raw.communitydragon.org/'),
+    );
   });
   it('does not invent a translated label for an unknown ID', async () => {
     vi.useFakeTimers();
