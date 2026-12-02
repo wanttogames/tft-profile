@@ -89,6 +89,8 @@ function validateCoverage(catalog: StaticCatalog, set: number) {
   return catalog;
 }
 
+// Riot's first Unreal export uses the CDN version in all three JSON payloads.
+const verifiedCdnPatches: Readonly<Record<string, string>> = { '16.23.1': '19.1' };
 const dragonBase = 'https://ddragon.leagueoflegends.com';
 const files = [
   ['unit', 'champion'],
@@ -125,7 +127,9 @@ export async function loadReleaseCatalog(
         !raw.every(
           (file) =>
             typeof file?.version === 'string' &&
-            (file.version === patch || file.version.startsWith(patch + '.')),
+            (file.version === patch ||
+              file.version.startsWith(patch + '.') ||
+              (file.version === version && verifiedCdnPatches[version] === patch)),
         )
       )
         throw Error('Data Dragon TFT patch does not match requested target');

@@ -98,7 +98,7 @@ it('loads the matching Korean Data Dragon export and keeps older season assets',
     const kind = url.includes('champion') ? 'unit' : url.includes('trait') ? 'trait' : 'item';
     const count = kind === 'unit' ? 45 : kind === 'trait' ? 12 : 60;
     return Response.json({
-      version: '19.1.0',
+      version: '16.23.1',
       data: Object.fromEntries(
         records(count, kind).map((row, i) => [
           row.apiName,
