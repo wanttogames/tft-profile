@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { championGuidePath, set19Champions } from '../content/set19Champions';
 import Set19Board from '../components/Set19Board.vue';
 import { set19Boards } from '../content/set19Boards';
 import Set19MetaLink from '../components/Set19MetaLink.vue';
@@ -88,6 +89,11 @@ const stages = [
     <p class="small muted">
       티어리스트의 평균 등수와 TOP4 비율은 개별 챔피언을 사용한 최종 보드 기준입니다.
     </p>
+    <nav aria-label="시즌19 챔피언 공략">
+      <a v-for="guide in set19Champions" :key="guide.slug" :href="championGuidePath(guide)"
+        >{{ guide.name }} 공략 →</a
+      >
+    </nav>
     <nav aria-label="시즌19 데이터와 계산기">
       <Set19MetaLink />
       <a href="/tools/item-calculator/set19">시즌19 PBE 아이템 조합</a>

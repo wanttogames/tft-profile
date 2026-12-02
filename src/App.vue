@@ -19,6 +19,8 @@ import { LCK_FA_PATH, LCK_CONTRACTS_PATH } from './data/lckContracts';
 import { LCK_COMPARE_PATH, LCK_TIMELINE_PATH } from './data/lckChanges';
 import { LCK_STOVE_PATH, findTeam } from './data/lck2027';
 import Set19Quick from './pages/Set19Quick.vue';
+import Set19ChampionDetail from './pages/Set19ChampionDetail.vue';
+import { championGuidePath, set19Champions } from './content/set19Champions';
 import Set19Comps from './pages/Set19Comps.vue';
 import Set19Overview from './pages/Set19Overview.vue';
 import Set19Unlocks from './pages/Set19Unlocks.vue';
@@ -47,6 +49,7 @@ const props = defineProps<{ routePath?: string; routeSearch?: string }>();
 const path = normalizePath(
   props.routePath ?? (typeof window === 'undefined' ? '/' : window.location.pathname),
 );
+const championGuide = set19Champions.find(guide => championGuidePath(guide) === path);
 const trend = trendKind(path);
 const tierKind = tierPageKind(path);
 const query = props.routeSearch ?? (typeof window === 'undefined' ? '' : window.location.search);
@@ -201,6 +204,7 @@ const deckName = (key: string) =>
       <LckStove v-else-if="isLckPage" :path="path" />
       <Set19Readiness v-else-if="path === READINESS_PATH" />
       <Set19Quick v-else-if="path === '/set19/quick'" />
+      <Set19ChampionDetail v-else-if="championGuide" :guide="championGuide" />
       <Set19Comps v-else-if="path === '/set19/comps'" />
       <Set19Overview v-else-if="path === '/set19'" />
       <Set19Unlocks v-else-if="path === '/set19/unlocks'" />

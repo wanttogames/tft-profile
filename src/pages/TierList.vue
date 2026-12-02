@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { championGuidePath, set19Champions } from '../content/set19Champions';
 import { TREND_PAGES } from '../meta/trends';
 import { computed, onMounted, ref } from 'vue';
 import AssetBadge from '../components/AssetBadge.vue';
@@ -53,6 +54,10 @@ const date = computed(() => {
   return time ? new Date(time).toLocaleString('ko-KR', { timeZone: 'Asia/Seoul' }) : '—';
 });
 const percent = (value: number) => (value * 100).toFixed(1) + '%';
+const championGuide = (row: TierRow) =>
+  props.kind === 'champion' && data.value?.summary.aggregate_set_number === 19
+    ? set19Champions.find((guide) => guide.id === row.id)
+    : undefined;
 const asset = (row: TierRow) =>
   lookupAsset(data.value?.assets ?? {}, props.kind === 'champion' ? 'unit' : props.kind, row.id);
 async function load() {
@@ -202,6 +207,9 @@ onMounted(load);
                       {{ stage.sample_count.toLocaleString() }}회
                     </li>
                   </ul>
+                  <a v-if="championGuide(row)" :href="championGuidePath(championGuide(row)!)"
+                    >시즌19 개별 공략 →</a
+                  >
                   <a :href="kindPage.stats">{{ kindPage.name }} 상세 통계 ↗</a>
                 </div>
               </details>
@@ -215,6 +223,9 @@ onMounted(load);
         <ul>
           <li v-for="row in unranked" :key="row.id">
             <AssetBadge :id="row.id" :asset="asset(row)" />
+            <a v-if="championGuide(row)" :href="championGuidePath(championGuide(row)!)"
+              >{{ championGuide(row)?.name }} 공략 →</a
+            >
             <span class="small muted"
               >{{ row.sample_count.toLocaleString() }}회 ·
               {{
