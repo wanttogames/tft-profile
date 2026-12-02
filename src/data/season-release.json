@@ -1,9 +1,9 @@
 {
-  "status": "pending",
+  "status": "live",
   "set": 19,
-  "patch": null,
-  "staticVersion": null,
-  "officialSource": null,
-  "publishedAt": null,
-  "verifiedAt": null
+  "patch": "19.1",
+  "staticVersion": "16.23.1",
+  "officialSource": "https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1",
+  "publishedAt": "2026-12-01T19:00:00.000Z",
+  "verifiedAt": "2026-12-02T00:44:47.654Z"
 }
