@@ -125,7 +125,7 @@ export function indexCommunityDragon(
     assets,
   };
 }
-/** Official Data Dragon is an exact-ID fallback when CDragon lacks an identifier. */
+/** Index official Data Dragon names and images by their published IDs. */
 export function indexDataDragon(
   raw: unknown,
   kind: AssetKind,
@@ -138,13 +138,16 @@ export function indexDataDragon(
   for (const [id, value] of Object.entries(raw.data)) {
     if (!record(value) || typeof value.name !== 'string' || !value.name.trim()) continue;
     const im = record(value.image) ? value.image : undefined;
+    const filename = kind === 'unit' && typeof im?.icon === 'string' ? im.icon : im?.full;
     const image =
-      im && typeof im.group === 'string' && typeof im.full === 'string'
-        ? `https://ddragon.leagueoflegends.com/cdn/${version}/img/${encodeURIComponent(im.group)}/${encodeURIComponent(im.full)}`
+      im && typeof im.group === 'string' && typeof filename === 'string'
+        ? `https://ddragon.leagueoflegends.com/cdn/${version}/img/${encodeURIComponent(im.group)}/${encodeURIComponent(filename)}`
         : undefined;
     const asset: Asset = {
       name: value.name,
       image,
+      cost: kind === 'unit' && typeof value.cost === 'number' ? value.cost : undefined,
+      description: kind === 'item' ? itemDescription(value.description) : undefined,
       itemType:
         kind === 'item'
           ? Array.isArray(value.from) && value.from.length >= 2

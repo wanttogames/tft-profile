@@ -123,7 +123,7 @@ onMounted(load);
           <dd>{{ time(data.catalog?.fetchedAt) }}</dd>
         </dl>
         <p class="small muted">
-          적용 중인 CommunityDragon 카탈로그에 등록된 값입니다. 아이콘 경로 등록 수는 이미지 응답
+          적용 중인 정적 데이터 카탈로그에 등록된 값입니다. 아이콘 경로 등록 수는 이미지 응답
           검증 수와 다릅니다.
         </p>
       </section>

@@ -11,7 +11,7 @@ on:
         default: '19.1'
         required: true
       static_version:
-        description: 'CommunityDragon live directory (latest or numeric version, not PBE)'
+        description: 'Riot Data Dragon CDN version (latest or three-part version)'
         default: 'latest'
         required: true
       kr_live_confirmed:

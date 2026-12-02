@@ -24,6 +24,9 @@ function staticVersion(v = 'latest') {
   return /^(latest|\d+\.\d+)$/.test(v) ? v : 'latest';
 }
 async function catalog(requestedVersion = 'latest'): Promise<StaticCatalog> {
+  // The verified release snapshot includes the official catalog and archived legacy assets.
+  if (snapshot.source.startsWith('https://ddragon.leagueoflegends.com/'))
+    return snapshot as StaticCatalog;
   const version = staticVersion(requestedVersion);
   if (live?.version === version && Date.now() - Date.parse(live.fetchedAt) < TTL) return live;
   if (snapshot.version === version && Date.now() - Date.parse(snapshot.fetchedAt) < TTL)
@@ -133,7 +136,7 @@ export async function loadGameAssets(
     warnings.push(
       `한글 이름 ${missing.length}개를 정적 데이터에서 찾지 못해 원본 ID로 표시합니다.`,
     );
-  if (Date.now() - Date.parse(source.fetchedAt) >= TTL)
+  if (source.source.startsWith('https://raw.communitydragon.org/') && Date.now() - Date.parse(source.fetchedAt) >= TTL)
     warnings.push('정적 데이터 갱신에 실패해 저장된 한글 이름을 사용합니다.');
   return { assets, warnings, source: source.source, fetchedAt: source.fetchedAt };
 }
