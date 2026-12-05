@@ -1,9 +1,9 @@
 import { GCD, syncedExpiry } from './lckGcd';
-import { LCK_BASE, TEAMS, POSITIONS, type Report, type Status } from './lck2027';
+import { LCK_BASE, TEAMS, POSITIONS, ROSTER_ANNOUNCEMENTS, type Report, type Status } from './lck2027';
 
 export const LCK_FA_PATH = LCK_BASE + '/free-agents';
 export const LCK_CONTRACTS_PATH = LCK_BASE + '/contracts';
-export const CONTRACTS_CHECKED = '2026-11-30';
+export const CONTRACTS_CHECKED = '2026-12-05';
 export const GCD_SNAPSHOT = GCD.sourceDate ?? '2026-11-16 PT (수동 기준)';
 export const CONTRACT_SOURCES = {
   gcd: {label:'Riot 공식 계약 명부 (GCD)',url:'https://docs.google.com/spreadsheets/d/1Y7k5kQ2AegbuyiGwEPsa62e883FYVtHqr6UVut9RC4o/pubhtml'},
@@ -12,6 +12,7 @@ export const CONTRACT_SOURCES = {
   roster: {label:'구단 발표 취합 · LoL 스토브',url:'https://lol-stove.ps-esports.kr/lck'},
   genAnnouncement: {label:'국민일보 · 젠지 관계자 계약 기간 확인 (11/24)',url:'https://www.kmib.co.kr/article/20261124502119'},
   officialTimeline: {label:'구단 발표 취합 · 11/25 계약 기간',url:'https://lol-stove.ps-esports.kr/lck/timeline'},
+  quantum: {label:'BNK 피어엑스 공식 X · 퀀텀 계약 발표',url:ROSTER_ANNOUNCEMENTS.quantum},
   secondary: {label:'계약 기간 보조 확인 · JJANG.GG (11/26)',url:'https://jjang.gg/stove-league'},
 };
 export type SourceKey = keyof typeof CONTRACT_SOURCES;
@@ -31,9 +32,10 @@ const TERMS: Record<string,ContractTerm> = {
   't1:oner': day('2028-11-20'), 't1:faker': day('2029-11-19'), 't1:peyz': day('2028-11-20'), 't1:keria': day('2029-11-19'),
   'geng:chovy': day('2027-11-15'), 'geng:ruler': day('2027-11-15'),
   'hle:zeka': day('2027-11-15'), 'hle:gumayusi': day('2027-11-15'),
-  'dk:lucid': day('2027-11-15'), 'dk:showmaker': season('2027'), 'dk:smash': season('2027'),
+  'dk:showmaker': season('2027'), 'dk:smash': season('2027'),
   'kt:perfect': day('2028-11-20'), 'kt:bdd': day('2028-11-20'), 'kt:kellin': month('2028-11'),
   'ns:kingen': year('2028'), 'ns:calix': year('2028'),
+  'bfx:quantum': {value:'2027',precision:'season',source:'quantum'},
   'bfx:vicla': day('2027-11-15'), 'bfx:vincenzo': year('2028'),
   'dns:dudu': day('2028-11-20'), 'dns:deokdam': day('2027-11-15'), 'dns:cuzz': season('2027'), 'dns:ucal': season('2027'), 'dns:bluffing': year('2028'),
   'bro:casting': day('2028-11-20'), 'bro:gideon': day('2027-11-15'), 'bro:roamer': day('2027-11-15'), 'bro:teddy': day('2027-11-15'), 'bro:namgung': day('2027-11-15'), 'bro:setab': month('2027-11'),
@@ -54,9 +56,8 @@ export const PRECISION_LABEL: Record<Precision,string> = {day:'GCD 일자',month
 export const CONTRACT_ROWS: ContractRow[] = TEAMS.flatMap<ContractRow>(t=>t.slots.flatMap<ContractRow>((s,i)=>
   s.player && s.status!=='pending' ? [{player:s.player,team:t.slug,position:POSITIONS[i],status:s.status,term:lookupTerm(t.slug,s.player)}] : []
 ));
-// Two additional officially confirmed first-team members, not extra starting positions.
+// Additional confirmed first-team player outside the five representative positions.
 CONTRACT_ROWS.push(
-  {player:'Lucid',team:'dk',position:'정글',status:'contract',term:lookupTerm('dk','Lucid')},
   {player:'SeTab',team:'bro',position:'미드',status:'signed',term:lookupTerm('bro','SeTab')},
 );
 const candidates: [string,string,string,'departed'|'awaiting'][] = [
@@ -67,14 +68,14 @@ const candidates: [string,string,string,'departed'|'awaiting'][] = [
   ['Duro','geng','서포터','departed'], ['Career','dk','서포터','departed'], ['Effort','kt','서포터','departed'], ['Peter','dns','서포터','departed'], ['Lehends','ns','서포터','awaiting'],
 ];
 // Announced exits without a confirmed next team in the curated 1st-team snapshot.
-// Four NS departures are listed separately as destination-pending by the market source.
+// NS departures are listed separately as destination-pending by the market source.
 // Missing announcements are NOT proof of current worldwide free agency.
 export const MARKET_ROWS: MarketRow[] = candidates.filter(([player])=>!CONTRACT_ROWS.some(r=>r.player.toLowerCase()===player.toLowerCase())).map<MarketRow>(([player,team,position,status])=>({
   player,team,position,status,source:'market',
   reports:TEAMS.flatMap(t=>t.slots.flatMap(s=>s.report?.player.toLowerCase()===player.toLowerCase() ? [{team:t.slug,report:s.report}] : [])),
 }));
 export const teamForContract = (slug:string)=>TEAMS.find(t=>t.slug===slug);
-const KOREAN: Record<string,string> = {cloud:'클라우드',thanatos:'타나토스',haetae:'해태',viper:'바이퍼',faker:'페이커',keria:'케리아',oner:'오너',peyz:'페이즈',chovy:'쵸비',ruler:'룰러',duro:'듀로',zeka:'제카',gumayusi:'구마유시',lucid:'루시드',showmaker:'쇼메이커',smash:'스매쉬 스매시',perfect:'퍼펙트',bdd:'비디디',kellin:'켈린',kingen:'킹겐',calix:'칼릭스',vicla:'빅라',vincenzo:'빈첸조',dudu:'두두',deokdam:'덕담',cuzz:'커즈',ucal:'유칼',bluffing:'블러핑',casting:'캐스팅',gideon:'기드온',roamer:'로머',teddy:'테디',namgung:'남궁',setab:'세탭',doran:'도란',kanavi:'카나비',delight:'딜라이트',raptor:'랩터',pyosik:'표식',deft:'데프트',andil:'안딜',noah:'노아',kiin:'기인',zeus:'제우스',siwoo:'시우',clear:'클리어',rich:'리치',canyon:'캐니언',sharvel:'샤벨',willer:'윌러',sponge:'스폰지',daystar:'데이스타',clozer:'클로저',pungyeon:'풍연',scout:'스카웃',jiwoo:'지우',taeyoon:'태윤',aiming:'에이밍',diable:'디아블',career:'커리어',effort:'에포트',peter:'피터',lehends:'리헨즈'};
+const KOREAN: Record<string,string> = {cloud:'클라우드',thanatos:'타나토스',haetae:'해태',viper:'바이퍼',faker:'페이커',keria:'케리아',oner:'오너',peyz:'페이즈',chovy:'쵸비',ruler:'룰러',duro:'듀로',zeka:'제카',gumayusi:'구마유시',lucid:'루시드',showmaker:'쇼메이커',smash:'스매쉬 스매시',perfect:'퍼펙트',bdd:'비디디',kellin:'켈린',kingen:'킹겐',calix:'칼릭스',vicla:'빅라',vincenzo:'빈첸조',dudu:'두두',deokdam:'덕담',cuzz:'커즈',ucal:'유칼',bluffing:'블러핑',casting:'캐스팅',gideon:'기드온',roamer:'로머',teddy:'테디',namgung:'남궁',setab:'세탭',doran:'도란',kanavi:'카나비',delight:'딜라이트',raptor:'랩터',pyosik:'표식',deft:'데프트',andil:'안딜',noah:'노아',kiin:'기인',zeus:'제우스',siwoo:'시우',clear:'클리어',rich:'리치',canyon:'캐니언',sharvel:'샤벨',willer:'윌러',sponge:'스폰지',daystar:'데이스타',clozer:'클로저',pungyeon:'풍연',scout:'스카웃',quantum:'퀀텀',jiwoo:'지우',taeyoon:'태윤',aiming:'에이밍',diable:'디아블',career:'커리어',effort:'에포트',peter:'피터',lehends:'리헨즈'};
 export const playerKoreanName = (player:string):string => KOREAN[player.toLowerCase()]??'';
 function matchRow(row:{player:string;team:string;position:string},query:string,team:string,position:string) {
   const q=query.trim().toLowerCase();

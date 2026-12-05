@@ -8,9 +8,12 @@ describe('LCK-STOVE-1', () => {
     expect(POSITIONS.length).toBe(5);
     expect(TEAMS.every(t=>t.slots.length===5)).toBe(true);
   });
-  it('does not count pending reports as confirmed slots', () => {
-    expect(rosterSummary()).toEqual({teams:10,confirmed:44,total:50,complete:8});
-    expect(countConfirmed(TEAMS.find(t=>t.slug==='krx')!)).toBe(0);
+  it('counts all 50 confirmed slots and excludes pending reports', () => {
+    expect(rosterSummary()).toEqual({teams:10,confirmed:50,total:50,complete:10});
+    const drx = TEAMS.find(t=>t.slug==='krx')!;
+    expect(drx.slots.map(slot=>slot.player)).toEqual(['Haetae','Lucid','Scout','Viper','Duro']);
+    expect(countConfirmed(drx)).toBe(5);
+    expect(countConfirmed({...drx,slots:[{player:null,status:'pending',report:{player:'Lucid',level:'reported',url:'https://example.com'}}]})).toBe(0);
     for(const t of TEAMS) for(const s of t.slots) {
       expect(s.status==='pending').toBe(s.player===null);
       expect(STATUS_LABEL[s.status]).toBeTruthy();

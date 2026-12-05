@@ -1,26 +1,28 @@
-// LCK-STOVE-1: manually curated snapshot, checked 2026-11-30 KST.
+// LCK-STOVE-1: manually curated snapshot, checked 2026-12-05 KST.
 // Factual names/statuses cross-checked from the sources below; no scraped prose or images.
 export const LCK_BASE = '/esports/lck/2027';
 export const LCK_STOVE_PATH = LCK_BASE + '/stove-league';
-export const LCK_CHECKED = '2026-11-30';
+export const LCK_CHECKED = '2026-12-05';
 export const POSITIONS = ['탑', '정글', '미드', '원딜', '서포터'] as const;
 export type Status = 'signed' | 'renewed' | 'contract' | 'pending';
 export type ReportLevel = 'reported' | 'rumor';
 export interface Report { player: string; level: ReportLevel; url: string }
 export interface Slot { player: string | null; status: Status; report?: Report; extra?: string }
 export interface Team { slug: string; code: string; name: string; accent: string; slots: Slot[]; note: string; sources?: {label: string; url: string}[] }
+export const ROSTER_ANNOUNCEMENTS = {
+  drx: 'https://x.com/DRX_LCK/status/2128801531638305255',
+  quantum: 'https://x.com/BNKFEARXLoL/status/2128398838839034300',
+  lucid: 'https://x.com/DplusKia/status/2128413941927989573',
+};
+
 export const SOURCES = [
   { label: 'LoL 스토브 · 공식 발표 취합 (11/26 12:12 KST)', url: 'https://lol-stove.ps-esports.kr/lck' },
   { label: 'JJANG.GG · 계약 및 로스터 현황 (11/26 12:41 KST)', url: 'https://jjang.gg/stove-league' },
   { label: 'Sheep Esports · 이적 보도 및 전망', url: 'https://www.sheepesports.com/kr/all/transfers/lck' },
 ];
-const hub = SOURCES[2].url;
-const report = (player: string, url = hub): Report => ({ player, level: 'reported', url });
-const rumor = (player: string): Report => ({ player, level: 'rumor', url: hub });
 const signed = (player: string, extra?: string): Slot => ({ player, status: 'signed', extra });
 const renewed = (player: string, extra?: string): Slot => ({ player, status: 'renewed', extra });
 const contract = (player: string, extra?: string, report?: Report): Slot => ({ player, status: 'contract', extra, report });
-const pending = (report?: Report): Slot => ({ player: null, status: 'pending', report });
 export const STATUS_LABEL: Record<Status, string> = { signed: '영입 발표', renewed: '재계약 발표', contract: '계약 유지', pending: '발표 대기' };
 export const TEAMS: Team[] = [
   { slug: 't1', code: 'T1', name: 'T1', accent: '#eb5265',
@@ -37,9 +39,9 @@ export const TEAMS: Team[] = [
       {label:'한화생명 공식 X · 11/28 커리어 영입',url:'https://x.com/HLEofficial/status/2126588934419583250'},
     ] },
   { slug: 'dk', code: 'DK', name: '디플러스 기아', accent: '#60d4c7',
-    slots: [signed('Doran'), signed('Kanavi', 'Lucid도 기존 계약이 남아 있음 · DRX행 보도'), renewed('ShowMaker'), renewed('Smash'), signed('Delight')],
-    note: '11월 23일 딜라이트 영입 발표로 다섯 포지션의 구성원이 모두 확인됐습니다. 도란·카나비 영입과 쇼메이커·스매쉬 재계약이 핵심입니다.',
-    sources: [{ label: '엑스포츠뉴스 · 11/23 로스터 발표 보도', url: 'https://www.xportsnews.com/article/2222289' }, { label: '인벤 · 11/20 도란·카나비 영입', url: 'https://www.inven.co.kr/webzine/news/?news=323666&site=yugioh' }] },
+    slots: [signed('Doran'), signed('Kanavi'), renewed('ShowMaker'), renewed('Smash'), signed('Delight')],
+    note: '11월 23일 딜라이트 영입 발표로 다섯 포지션의 구성원이 모두 확인됐습니다. 12월 3일 루시드와의 결별을 발표했습니다.',
+    sources: [{ label: '디플러스 기아 공식 X · 12/3 루시드 결별', url: ROSTER_ANNOUNCEMENTS.lucid }, { label: '엑스포츠뉴스 · 11/23 로스터 발표 보도', url: 'https://www.xportsnews.com/article/2222289' }, { label: '인벤 · 11/20 도란·카나비 영입', url: 'https://www.inven.co.kr/webzine/news/?news=323666&site=yugioh' }] },
   { slug: 'kt', code: 'KT', name: 'kt 롤스터', accent: '#f16f75',
     slots: [renewed('PerfecT'), signed('Raptor'), renewed('Bdd'), signed('Taeyoon'), signed('Kellin')],
     note: '11월 25일 태윤 영입 발표로 다섯 포지션의 구성이 확인됐습니다. 퍼펙트·비디디 재계약과 랩터·켈린 영입에 이어 원딜까지 채웠습니다.' },
@@ -48,8 +50,9 @@ export const TEAMS: Team[] = [
     note: '킹겐·칼릭스 재계약에 표식·데프트·안딜 영입을 더했습니다. 기존 선수들의 추가 거취와 실제 선발 여부는 별도로 확인해야 합니다.',
     sources: [{ label: 'Sheep Esports · 표식·안딜 영입 발표 보도', url: 'https://www.sheepesports.com/us/articles/andil-and-pyosik-join-nongshimredforce-for-the-2027-lck-season/en' }] },
   { slug: 'bfx', code: 'BFX', name: 'BNK 피어엑스', accent: '#eccb56',
-    slots: [signed('Thanatos', '2028년까지 계약'), signed('Vincenzo'), renewed('VicLa'), signed('Noah'), pending()],
-    note: '11월 25일 타나토스의 2028년까지 계약이 공식 발표됐습니다. 빈첸조·빅라·노아와 네 포지션이 확인됐으며 서포터는 발표 대기입니다.' },
+    slots: [signed('Thanatos', '2028년까지 계약'), signed('Vincenzo'), renewed('VicLa'), signed('Noah'), signed('Quantum', '2027년까지 계약 · 1군 합류')],
+    note: '11월 25일 타나토스의 2028년까지 계약이 공식 발표됐습니다. 12월 3일 퀀텀의 1군 합류를 발표하며 다섯 포지션이 모두 확인됐습니다.',
+    sources: [{ label: 'BNK 피어엑스 공식 X · 12/3 퀀텀 1군 합류', url: ROSTER_ANNOUNCEMENTS.quantum }] },
   { slug: 'dns', code: 'DNS', name: 'DN 수퍼스', accent: '#78a5f4',
     slots: [renewed('DuDu'), signed('Cuzz'), signed('Ucal'), contract('deokdam', '2027년까지 계약'), signed('Bluffing')],
     note: '두두와 덕담을 유지하고 커즈·유칼·블러핑을 영입해 다섯 자리가 확인됐습니다.' },
@@ -57,8 +60,9 @@ export const TEAMS: Team[] = [
     slots: [renewed('Casting'), renewed('GIDEON'), renewed('Roamer', 'SeTab도 영입 발표 · 선발 경쟁'), renewed('Teddy'), renewed('Namgung')],
     note: '기존 다섯 선수와 재계약했고 세탭도 영입했습니다. 미드에 복수의 선수가 있어 실제 선발은 대회 로스터를 확인해야 합니다.' },
   { slug: 'krx', code: 'KRX', name: '키움 DRX', accent: '#698ffa',
-    slots: [pending(report('Haetae', 'https://www.sheepesports.com/kr/articles/sources-haetae-set-to-join-kiwoom-drx-ahead-of-2027/kr')), pending(report('Lucid', 'https://www.sheepesports.com/kr/articles/sources-haetae-set-to-join-kiwoom-drx-ahead-of-2027/kr')), pending(rumor('Scout')), pending(rumor('Viper')), pending(rumor('Duro'))],
-    note: '11월 26일 13:18 KST 확인 기준 다섯 포지션 모두 구단 공식 영입 발표를 확인하지 못했습니다. 보도 및 전망은 확정 명단과 분리합니다.' },
+    slots: [signed('Haetae'), signed('Lucid'), signed('Scout'), signed('Viper'), signed('Duro')],
+    note: '12월 4일 해태·루시드·스카웃·바이퍼·듀로로 구성된 2027시즌 로스터를 공개했습니다.',
+    sources: [{ label: '키움 DRX 공식 X · 12/4 로스터 공개', url: ROSTER_ANNOUNCEMENTS.drx }, { label: 'PS Esports · 로스터 발표 보도', url: 'https://ps-esports.kr/en/article/rKY2EEhW' }] },
 ];
 export const teamPath = (team: Team) => LCK_BASE + '/' + team.slug;
 export const countConfirmed = (team: Team) => team.slots.filter(s => s.player !== null && s.status !== 'pending').length;
