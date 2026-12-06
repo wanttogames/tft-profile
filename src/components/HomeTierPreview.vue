@@ -9,22 +9,27 @@ import AssetBadge from './AssetBadge.vue';
 
 const host = ref<HTMLElement>();
 const data = ref<Partial<Record<MetaKind, TierData>>>({});
-const kinds = Object.keys(TIER_PAGES) as MetaKind[];
+const kinds = ['champion', 'trait', 'item'] as const;
+const failed = ref<Partial<Record<MetaKind, boolean>>>({});
 let observer: IntersectionObserver | undefined;
 let mounted = false;
 async function load() {
   await Promise.allSettled(
     kinds.map(async (kind) => {
-      const result = await fetchTierList(kind);
-      if (mounted && (result.status === 'confirmed' || result.status === 'estimated'))
-        data.value[kind] = result;
+      try {
+        const result = await fetchTierList(kind);
+        if (mounted) data.value[kind] = result;
+      } catch {
+        if (mounted) failed.value[kind] = true;
+      }
     }),
   );
 }
-const representatives = (kind: MetaKind) =>
-  (data.value[kind]?.rows ?? [])
-    .filter((row) => (row.tier === 'S' || row.tier === 'A') && row.sample_count >= 100)
-    .slice(0, 5);
+const representatives = (kind: MetaKind) => {
+  const result = data.value[kind];
+  if (!result || (result.status !== 'confirmed' && result.status !== 'estimated')) return [];
+  return result.rows.filter((row) => row.tier !== null).slice(0, 5);
+};
 onMounted(() => {
   mounted = true;
   if (typeof IntersectionObserver === 'undefined' || !host.value) {
@@ -72,9 +77,12 @@ onBeforeUnmount(() => {
                   lookupAsset(data[kind]!.assets, kind === 'champion' ? 'unit' : kind, row.id)
                 "
               />
+              <span v-if="row.confidence === 'low'" class="small muted">임시 티어</span>
             </li>
           </ul>
         </template>
+        <p v-else-if="failed[kind]" class="small muted">티어를 불러오지 못했습니다.</p>
+        <p v-else-if="data[kind]" class="small muted">현재 표시할 수 있는 티어가 없습니다.</p>
       </div>
     </div>
   </section>

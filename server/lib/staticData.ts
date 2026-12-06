@@ -1,3 +1,4 @@
+import itemTierTypes from '../../src/static-data/item-tier-types.json';
 import snapshot from '../../netlify/data/tft-ko-snapshot.json';
 import {
   assetKey,
@@ -9,6 +10,8 @@ import {
   type StaticCatalog,
 } from '../../src/static-data/catalog';
 import type { Game } from '../../src/types/riot';
+// CommunityDragon Korean item tags checked on 2026-12-06, matched by exact catalog ID.
+const itemTierTypeById = itemTierTypes as Partial<Record<string, AssetMap[string]['tierItemType']>>;
 const TTL = 24 * 60 * 60 * 1000;
 let live: StaticCatalog | undefined;
 let pending: Promise<StaticCatalog> | undefined;
@@ -156,7 +159,11 @@ export async function loadMetaAssets(
         Object.entries(source.assets).find(
           ([key]) => key.startsWith(request.kind + ':') && key.endsWith(':' + request.id),
         )?.[1]);
-    if (asset) assets[assetKey(request.kind, request.id)] = asset;
+    if (!asset) continue;
+    const tierItemType = request.kind === 'item' && !asset.tierItemType && Object.hasOwn(itemTierTypeById, request.id)
+      ? itemTierTypeById[request.id]
+      : undefined;
+    assets[assetKey(request.kind, request.id)] = tierItemType ? { ...asset, tierItemType } : asset;
   }
   return assets;
 }

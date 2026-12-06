@@ -1,5 +1,5 @@
 import { afterEach, describe, it, expect, vi } from 'vitest';
-import { loadGameAssets } from '../server/lib/staticData';
+import { loadGameAssets, loadMetaAssets } from '../server/lib/staticData';
 import snapshot from '../netlify/data/tft-ko-snapshot.json';
 import { displayName } from '../src/static-data/catalog';
 import { demoPlayer } from '../src/data/demo';
@@ -47,6 +47,16 @@ describe('server static data delivery', () => {
     expect(result.warnings.some((w) => w.includes('갱신에 실패'))).toBe(
       snapshot.source.startsWith('https://raw.communitydragon.org/'),
     );
+  });
+  it('restores item tier categories for exact IDs in the official release catalog', async () => {
+    vi.stubGlobal('fetch', vi.fn());
+    const ids = ['DA_AdaptiveHelm', 'DA_AdaptiveHelm_Radiant', 'DA_Artifact_AegisOfDawn', 'unknown-item'];
+    const assets = await loadMetaAssets(ids.map((id) => ({ kind: 'item', id })), 'latest', true);
+    expect(ids.map((id) => assets['item:*:' + id]?.tierItemType)).toEqual([
+      'completed', 'radiant', 'artifact', undefined,
+    ]);
+    expect(assets['item:*:DA_AdaptiveHelm']?.name).toBe('적응형 투구');
+    expect(fetch).not.toHaveBeenCalled();
   });
   it('does not invent a translated label for an unknown ID', async () => {
     vi.useFakeTimers();
