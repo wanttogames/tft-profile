@@ -9,7 +9,7 @@ import AssetBadge from './AssetBadge.vue';
 import MetaCompanions from './MetaCompanions.vue';
 const props = withDefaults(defineProps<{ initialKind?: MetaKind }>(), { initialKind: 'item' });
 const kind = ref<MetaKind>(props.initialKind),
-  sort = ref<MetaSort>('sample_count'),
+  sort = ref<MetaSort>('avg_placement'),
   page = ref(0);
 const data = ref<MetaData | null>(null),
   busy = ref(false),
@@ -39,9 +39,9 @@ watch(page, load);
 onMounted(load);
 onBeforeUnmount(() => controller?.abort());
 const tabs: { id: MetaKind; name: string }[] = [
-  { id: 'item', name: '아이템' },
   { id: 'champion', name: '챔피언' },
   { id: 'trait', name: '특성' },
+  { id: 'item', name: '아이템' },
 ];
 const rowId = (r: MetaRow) => r.item_name ?? r.character_id ?? r.trait_name ?? '';
 const asset = (id: string, type: 'unit' | 'item' | 'trait') =>
@@ -65,8 +65,7 @@ const percent = (v: number) => (v * 100).toFixed(1) + '%';
       · 최근 7일 · KR 랭크 경기
     </p>
     <p class="small muted">
-      사용 빈도와 성적은 다른 지표입니다. 표본이 많은 항목부터 비교한 뒤 평균 등수(낮을수록 좋음),
-      TOP4, 1위율을 함께 확인하세요. 최종 보드에서 관찰한 통계이며 특정 선택이 성적의 원인임을
+      기본 정렬은 평균 등수가 낮은 순입니다. 표본 수와 TOP4, 1위율을 함께 확인하세요. 최종 보드에서 관찰한 통계이며 특정 선택이 성적의 원인임을
       뜻하지 않습니다. <a href="/guide">통계 읽는 방법 →</a>
     </p>
     <nav class="meta-tabs" aria-label="메타 통계 종류">
@@ -136,8 +135,8 @@ const percent = (v: number) => (v * 100).toFixed(1) + '%';
       <label
         >정렬
         <select v-model="sort">
-          <option value="sample_count">표본 수 높은 순</option>
           <option value="avg_placement">평균 등수 낮은 순</option>
+          <option value="sample_count">표본 수 높은 순</option>
           <option value="top4_rate">TOP4% 높은 순</option>
           <option value="win_rate">1위% 높은 순</option>
         </select></label
