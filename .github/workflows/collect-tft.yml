@@ -9,7 +9,7 @@ on:
         description: 'Recent IDs per player'
         default: '10'
   schedule:
-    - cron: '17 * * * *'
+    - cron: '17 */2 * * *'
 permissions:
   contents: read
 concurrency:
