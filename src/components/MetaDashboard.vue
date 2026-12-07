@@ -5,6 +5,8 @@ import { ref, watch, onBeforeUnmount, onMounted } from 'vue';
 import { fetchMeta } from '../api/meta';
 import type { MetaData, MetaKind, MetaSort, MetaRow } from '../types/meta';
 import { lookupAsset } from '../static-data/catalog';
+import ItemMetaDetail from './ItemMetaDetail.vue';
+import { itemMetaPath } from '../meta/itemDetail';
 import AssetBadge from './AssetBadge.vue';
 import MetaCompanions from './MetaCompanions.vue';
 const props = withDefaults(defineProps<{ initialKind?: MetaKind }>(), { initialKind: 'item' });
@@ -14,6 +16,7 @@ const kind = ref<MetaKind>(props.initialKind),
 const data = ref<MetaData | null>(null),
   busy = ref(false),
   error = ref('');
+const selectedItem = ref<string | null>(null);
 let controller: AbortController | undefined;
 async function load() {
   controller?.abort();
@@ -36,7 +39,10 @@ watch([kind, sort], () => {
   else void load();
 });
 watch(page, load);
-onMounted(load);
+onMounted(() => {
+  if (kind.value === 'item') selectedItem.value = new URLSearchParams(window.location.search).get('item');
+  if (selectedItem.value === null) void load();
+});
 onBeforeUnmount(() => controller?.abort());
 const tabs: { id: MetaKind; name: string }[] = [
   { id: 'champion', name: '챔피언' },
@@ -49,7 +55,8 @@ const asset = (id: string, type: 'unit' | 'item' | 'trait') =>
 const percent = (v: number) => (v * 100).toFixed(1) + '%';
 </script>
 <template>
-  <section class="meta-area">
+  <ItemMetaDetail v-if="selectedItem !== null" :item-id="selectedItem" />
+  <section v-else class="meta-area">
     <p class="eyebrow">COLLECTED BOARDS / META</p>
     <h1>상위 래더의 최종 보드<span>.</span></h1>
     <p class="muted">
@@ -184,7 +191,10 @@ const percent = (v: number) => (v * 100).toFixed(1) + '%';
         <tbody>
           <tr v-for="r in data.rows" :key="rowId(r)">
             <th scope="row">
-              <AssetBadge
+              <a v-if="kind === 'item'" :href="itemMetaPath(rowId(r))">
+                <AssetBadge :id="rowId(r)" :asset="asset(rowId(r), 'item')" />
+              </a>
+              <AssetBadge v-else
                 :id="rowId(r)"
                 :asset="asset(rowId(r), kind === 'champion' ? 'unit' : kind)"
               />

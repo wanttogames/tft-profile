@@ -4,6 +4,7 @@ export async function fetchMeta(
   sort: MetaSort,
   page = 0,
   signal?: AbortSignal,
+  item?: string,
 ): Promise<MetaData> {
   const controller = new AbortController();
   let timedOut = false;
@@ -19,7 +20,7 @@ export async function fetchMeta(
       '/api/meta/' +
         { item: 'items', champion: 'champions', trait: 'traits' }[kind] +
         '?' +
-        new URLSearchParams({ kind, sort, page: String(page) }),
+        new URLSearchParams({ kind, sort, page: String(page), ...(item ? { item } : {}) }),
       { signal: controller.signal },
     );
     if (!r.headers.get('content-type')?.includes('application/json'))

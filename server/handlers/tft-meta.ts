@@ -26,13 +26,15 @@ export default async function handler(
   const q = new URL(request.url).searchParams;
   const kind = (q.get('kind') ?? (tierList ? 'champion' : 'item')) as MetaKind,
     sort = (q.get('sort') ?? 'sample_count') as MetaSort;
+  const item = q.get('item');
   const page = Number(q.get('page') ?? '0');
   if (
     !Object.hasOwn(views, kind) ||
     !['sample_count', 'avg_placement', 'top4_rate', 'win_rate'].includes(sort) ||
     !Number.isInteger(page) ||
     page < 0 ||
-    page > 100
+    page > 100 ||
+    (item !== null && (kind !== 'item' || tierList || summaryOnly || page !== 0 || !/^[a-zA-Z0-9_]{1,128}$/.test(item)))
   )
     return reply({ message: '메타 조회 조건이 올바르지 않습니다.' }, 400);
   const min = Number(env.MIN_SAMPLE_SIZE ?? '50');
@@ -56,7 +58,7 @@ export default async function handler(
   } catch {
     return reply({ message: 'Supabase URL 설정을 확인해 주세요.' }, 503);
   }
-  const key = `${base}|${min}|${kind}|${sort}|${page}|${summaryOnly}|${tierList}|${env.TFT_STATIC_VERSION}`;
+  const key = `${base}|${min}|${kind}|${sort}|${page}|${summaryOnly}|${tierList}|${item ?? ''}|${env.TFT_STATIC_VERSION}`;
   const hit = cache.get(key);
   if (hit && hit.expires > Date.now()) {
     console.info(`[meta] ${kind} cache-hit`);
@@ -128,6 +130,10 @@ export default async function handler(
         offset: String(page * 50),
         limit: '51',
       });
+      if (item !== null) {
+        params.set('item_name', 'eq.' + item);
+        params.set('limit', '1');
+      }
       let raw: unknown[];
       let summary: MetaData['summary'];
       if (tierList) {

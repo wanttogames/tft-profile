@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, onBeforeUnmount, ref } from 'vue';
+import { itemMetaPath } from '../meta/itemDetail';
 import { fetchTierList } from '../api/tierList';
 import { TIER_LIST_PATH, TIER_PAGES } from '../meta/tierPages';
 import type { TierData } from '../meta/tierList';
@@ -71,7 +72,10 @@ onBeforeUnmount(() => {
           <ul>
             <li v-for="row in representatives(kind)" :key="row.id">
               <strong>{{ row.tier }}</strong>
-              <AssetBadge
+              <a v-if="kind === 'item'" :href="itemMetaPath(row.id)">
+                <AssetBadge :id="row.id" :asset="lookupAsset(data[kind]!.assets, 'item', row.id)" />
+              </a>
+              <AssetBadge v-else
                 :id="row.id"
                 :asset="
                   lookupAsset(data[kind]!.assets, kind === 'champion' ? 'unit' : kind, row.id)

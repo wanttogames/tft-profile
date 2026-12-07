@@ -171,3 +171,30 @@ it('renders four compact portraits, overflow and localized count/rate tooltips',
   expect(fallback).toContain('c0');
   expect(fallback).not.toContain('<img');
 });
+
+it('loads one exact item with the configured sample minimum and companion rates', async () => {
+  const mock = vi.fn(async (input: string) => {
+    const url = new URL(input);
+    if (url.pathname.endsWith('/v_tft_meta_current_summary')) return Response.json([{ scope_ready: true }]);
+    expect(url.pathname).toBe('/rest/v1/mv_tft_item_stats');
+    expect(url.searchParams.get('limit')).toBe('1');
+    expect(url.searchParams.get('sample_count')).toBe('gte.10');
+    const id = url.searchParams.get('item_name');
+    return Response.json(id === 'eq.DA_ItemFixture' ? [{
+      item_name: 'DA_ItemFixture', sample_count: 40,
+      common_champions: [{ id: 'DA_UnitFixture', sample_count: 10 }],
+    }] : []);
+  });
+  vi.stubGlobal('fetch', mock);
+  const endpoint = 'https://test/api?kind=item&item=';
+  const result = await handler(new Request(endpoint + 'DA_ItemFixture'));
+  expect(result.status).toBe(200);
+  expect(await result.json()).toMatchObject({
+    hasMore: false,
+    rows: [{ item_name: 'DA_ItemFixture', common_champions: [{ rate: 0.25 }] }],
+  });
+  expect(await (await handler(new Request(endpoint + 'NoMatch'))).json()).toMatchObject({ rows: [] });
+  for (const url of [endpoint + 'a%2Cb', endpoint, endpoint + 'A&page=1', 'https://test/api?kind=trait&item=A'])
+    expect((await handler(new Request(url))).status).toBe(400);
+  expect(mock).toHaveBeenCalledTimes(4);
+});

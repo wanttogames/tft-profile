@@ -4,6 +4,7 @@ import { TREND_PAGES } from '../meta/trends';
 import { computed, onMounted, ref } from 'vue';
 import AssetBadge from '../components/AssetBadge.vue';
 import MetaCompanions from '../components/MetaCompanions.vue';
+import { itemMetaPath } from '../meta/itemDetail';
 import { fetchTierList } from '../api/tierList';
 import { lookupAsset } from '../static-data/catalog';
 import {
@@ -210,7 +211,8 @@ onMounted(load);
                   <a v-if="championGuide(row)" :href="championGuidePath(championGuide(row)!)"
                     >시즌19 개별 공략 →</a
                   >
-                  <a :href="kindPage.stats">{{ kindPage.name }} 상세 통계 ↗</a>
+                  <a v-if="kind === 'item'" :href="itemMetaPath(row.id)">장착 챔피언 상세 →</a>
+                  <a v-else :href="kindPage.stats">{{ kindPage.name }} 상세 통계 ↗</a>
                 </div>
               </details>
             </li>
@@ -222,7 +224,8 @@ onMounted(load);
         <summary>티어 미산정 {{ unranked.length.toLocaleString() }}개</summary>
         <ul>
           <li v-for="row in unranked" :key="row.id">
-            <AssetBadge :id="row.id" :asset="asset(row)" />
+            <a v-if="kind === 'item'" :href="itemMetaPath(row.id)"><AssetBadge :id="row.id" :asset="asset(row)" /></a>
+            <AssetBadge v-else :id="row.id" :asset="asset(row)" />
             <a v-if="championGuide(row)" :href="championGuidePath(championGuide(row)!)"
               >{{ championGuide(row)?.name }} 공략 →</a
             >
