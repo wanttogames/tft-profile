@@ -19,6 +19,7 @@ beforeAll(async () => {
     '013_tft_meta_patch_sync',
     '014_tft_meta_tier_scope',
     '015_tft_meta_trend',
+    '016_tft_meta_item_pairs',
   ])
     await db.exec(readFileSync(`supabase/migrations/${name}.sql`, 'utf8'));
 }, 30000);
@@ -200,4 +201,15 @@ it('seals catalog metadata once for the exact active snapshot generation', async
   expect(await value(seal,params)).toBe(true);
   expect(await value(seal,params)).toBe(false);
   expect(await value("SELECT catalog->>'score' AS value FROM public.tft_meta_snapshot_entity WHERE kind='item'")).toBe('74');
+});
+
+it('publishes item pair performance after refresh and counts each participant once', async () => {
+  await seed('18.7', 30);
+  await db.exec(`INSERT INTO public.tft_units(participant_id,unit_index,character_id,tier,rarity)
+  SELECT participant_id,1,character_id,tier,rarity FROM public.tft_units;
+  INSERT INTO public.tft_unit_items(unit_id,item_index,item_name)
+  SELECT unit_id,0,'item' FROM public.tft_units WHERE unit_index=1;`);
+  await refresh();
+  expect(await value("SELECT common_champions->0 AS value FROM public.mv_tft_item_stats WHERE item_name='item'"))
+    .toMatchObject({ id: 'unit-18.7', sample_count: 240, avg_placement: 4.5, top4_rate: 0.5, win_rate: 0.125 });
 });

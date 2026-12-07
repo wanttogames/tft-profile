@@ -182,17 +182,25 @@ it('loads one exact item with the configured sample minimum and companion rates'
     const id = url.searchParams.get('item_name');
     return Response.json(id === 'eq.DA_ItemFixture' ? [{
       item_name: 'DA_ItemFixture', sample_count: 40,
-      common_champions: [{ id: 'DA_UnitFixture', sample_count: 10 }],
+      common_champions: [
+        { id: 'DA_UnitFixture', sample_count: 10, avg_placement: 4.2, top4_rate: 0.6, win_rate: 0.15 },
+        { id: 'DA_SmallFixture', sample_count: 9, avg_placement: 1, top4_rate: 1, win_rate: 1 },
+      ],
     }] : []);
   });
   vi.stubGlobal('fetch', mock);
   const endpoint = 'https://test/api?kind=item&item=';
   const result = await handler(new Request(endpoint + 'DA_ItemFixture'));
   expect(result.status).toBe(200);
-  expect(await result.json()).toMatchObject({
+  const detail = await result.json();
+  expect(detail).toMatchObject({
     hasMore: false,
-    rows: [{ item_name: 'DA_ItemFixture', common_champions: [{ rate: 0.25 }] }],
+    rows: [{ item_name: 'DA_ItemFixture', common_champions: [
+      { rate: 0.25, avg_placement: 4.2, top4_rate: 0.6, win_rate: 0.15 },
+      { id: 'DA_SmallFixture', sample_count: 9, rate: 0.225 },
+    ] }],
   });
+  expect(detail.rows[0].common_champions[1]).not.toHaveProperty('avg_placement');
   expect(await (await handler(new Request(endpoint + 'NoMatch'))).json()).toMatchObject({ rows: [] });
   for (const url of [endpoint + 'a%2Cb', endpoint, endpoint + 'A&page=1', 'https://test/api?kind=trait&item=A'])
     expect((await handler(new Request(url))).status).toBe(400);

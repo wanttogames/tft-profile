@@ -183,8 +183,16 @@ export default async function handler(
         ...(row.common_champions
           ? {
               common_champions: row.common_champions.map((champion) => ({
-                ...champion,
+                id: champion.id,
+                sample_count: champion.sample_count,
                 rate: row.sample_count > 0 ? champion.sample_count / row.sample_count : 0,
+                ...(item !== null && champion.sample_count >= min
+                  ? {
+                      avg_placement: champion.avg_placement,
+                      top4_rate: champion.top4_rate,
+                      win_rate: champion.win_rate,
+                    }
+                  : {}),
               })),
             }
           : {}),

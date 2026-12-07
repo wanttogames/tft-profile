@@ -8,10 +8,20 @@ import AssetBadge from './AssetBadge.vue';
 
 const props = defineProps<{ itemId: string }>();
 const data = ref<MetaData>();
+const sort = ref<'sample_count' | 'avg_placement'>('sample_count');
 const loading = ref(true);
 const error = ref('');
 const controller = new AbortController();
 const row = computed(() => data.value?.rows.find((entry) => entry.item_name === props.itemId));
+const pairs = computed(() => {
+  const entries = row.value?.common_champions ?? [];
+  if (sort.value === 'sample_count') return entries;
+  return [...entries].sort((a, b) => {
+    if (a.avg_placement !== undefined && b.avg_placement !== undefined)
+      return a.avg_placement - b.avg_placement || b.sample_count - a.sample_count;
+    return Number(a.avg_placement === undefined) - Number(b.avg_placement === undefined);
+  });
+});
 const summary = computed(() => data.value?.summary);
 const asset = (kind: 'item' | 'unit', id: string) => lookupAsset(data.value?.assets ?? {}, kind, id);
 const percent = (value: number) => (value * 100).toFixed(1) + '%';
@@ -62,13 +72,27 @@ onBeforeUnmount(() => controller.abort());
           <div><dt>1위율</dt><dd>{{ percent(row.win_rate) }}</dd></div>
           <div><dt>아이템 표본</dt><dd>{{ row.sample_count.toLocaleString() }}회</dd></div>
         </dl>
-        <h2>자주 장착한 챔피언</h2>
-        <p class="small muted">최종 보드에서 이 아이템을 보유한 참가자 중 각 챔피언에게 장착한 비율입니다. 한 보드의 여러 챔피언이 집계될 수 있습니다. 위 등수와 TOP4는 아이템 전체 성적입니다.</p>
-        <ul v-if="row.common_champions?.length">
-          <li v-for="entry in row.common_champions" :key="entry.id">
+        <h2>챔피언별 장착 성적</h2>
+        <p class="small muted">최종 보드에서 이 아이템을 보유한 참가자 중 각 챔피언에게 장착한 비율입니다. 한 보드의 여러 챔피언이 집계될 수 있습니다. 조합 성적은 해당 챔피언에게 이 아이템을 장착한 보드의 성적입니다.</p>
+        <label v-if="pairs.length" class="pair-sort">
+          상위 {{ pairs.length }}개 장착 조합 정렬
+          <select v-model="sort">
+            <option value="sample_count">장착 횟수 높은 순</option>
+            <option value="avg_placement">평균 등수 낮은 순</option>
+          </select>
+        </label>
+        <ul v-if="pairs.length">
+          <li v-for="entry in pairs" :key="entry.id">
             <a v-if="guidePath(entry.id)" :href="guidePath(entry.id)"><AssetBadge :id="entry.id" :asset="asset('unit', entry.id)" /> →</a>
             <AssetBadge v-else :id="entry.id" :asset="asset('unit', entry.id)" />
-            <span>{{ entry.sample_count.toLocaleString() }}회 · {{ percent(entry.rate) }}</span>
+            <div class="pair-stats">
+              <span>{{ entry.sample_count.toLocaleString() }}회 · 장착 비율 {{ percent(entry.rate) }}</span>
+              <span v-if="entry.sample_count < data.minSampleSize" class="small muted">표본 부족</span>
+              <span v-else-if="entry.avg_placement !== undefined && entry.top4_rate !== undefined && entry.win_rate !== undefined">
+                평균 {{ entry.avg_placement.toFixed(2) }}위 · TOP4 {{ percent(entry.top4_rate) }} · 1위 {{ percent(entry.win_rate) }}
+              </span>
+              <span v-else class="small muted">조합 성적 집계 대기</span>
+            </div>
           </li>
         </ul>
         <p v-else class="muted">표시할 장착 챔피언 통계가 없습니다.</p>
@@ -87,6 +111,8 @@ onBeforeUnmount(() => controller.abort());
 .item-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(125px, 1fr)); gap: 12px; }
 .item-metrics div, .item-detail li { border-top: 1px solid var(--border); padding: 10px 0; }
 .item-metrics dd { margin: 4px 0 0; font-weight: 700; }
+.pair-sort { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pair-stats { display: grid; gap: 4px; }
 .item-detail ul { list-style: none; padding: 0; }
 .item-detail li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
 .item-detail li a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
