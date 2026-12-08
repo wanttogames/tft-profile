@@ -8,14 +8,16 @@ import {
   set19Champions,
   type Set19ChampionGuide,
 } from '../content/set19Champions';
+import { itemMetaPath } from '../meta/itemDetail';
 import type { TierData } from '../meta/tierList';
-import { displayName, lookupAsset } from '../static-data/catalog';
+import { lookupAsset } from '../static-data/catalog';
 
 const props = defineProps<{ guide: Set19ChampionGuide }>();
 const unlock = computed(() =>
   props.guide.unlock ? findSet19Unlock(props.guide.unlock) : undefined,
 );
 const data = ref<TierData>();
+const itemSort = ref<'count' | 'placement'>('count');
 const status = ref<'loading' | 'ready' | 'error'>('loading');
 const scope = computed(() => {
   const summary = data.value?.summary;
@@ -28,6 +30,15 @@ const scope = computed(() => {
 const row = computed(() =>
   scope.value ? data.value?.rows.find((entry) => entry.id === props.guide.id) : undefined,
 );
+const items = computed(() => {
+  const entries = row.value?.common_items ?? [];
+  if (itemSort.value === 'count') return entries;
+  return [...entries].sort((a, b) =>
+    (a.avg_placement ?? Infinity) - (b.avg_placement ?? Infinity) ||
+    b.sample_count - a.sample_count ||
+    a.id.localeCompare(b.id),
+  );
+});
 const assets = computed(() => data.value?.assets ?? {});
 const asset = computed(() =>
   row.value ? lookupAsset(assets.value, 'unit', row.value.id) : undefined,
@@ -112,14 +123,36 @@ onMounted(async () => {
             </dd>
           </div>
         </dl>
-        <template v-if="row.common_items?.length">
-          <h3>주요 장착 아이템</h3>
-          <ul>
-            <li v-for="item in row.common_items" :key="item.id">
-              {{ displayName(assets, 'item', item.id) }} · {{ item.sample_count }}회
+        <template v-if="items.length">
+          <h3>장착 아이템별 성적</h3>
+          <p class="small muted">
+            장착 빈도 상위 {{ items.length }}개 · 조합별 최소 표본 {{ data?.minSampleSize }}회
+          </p>
+          <label class="item-sort">
+            정렬
+            <select v-model="itemSort">
+              <option value="count">장착 횟수 높은 순</option>
+              <option value="placement">평균 등수 낮은 순</option>
+            </select>
+          </label>
+          <ul class="item-stats">
+            <li v-for="item in items" :key="item.id">
+              <a :href="itemMetaPath(item.id)">
+                <AssetBadge :id="item.id" :asset="lookupAsset(assets, 'item', item.id)" />
+              </a>
+              <div>
+                <strong>{{ item.sample_count.toLocaleString() }}회</strong>
+                <span v-if="item.sample_count < (data?.minSampleSize ?? Infinity)" class="small muted"> · 표본 부족</span>
+                <span v-else-if="item.avg_placement != null && item.top4_rate != null && item.win_rate != null">
+                  · 평균 {{ item.avg_placement.toFixed(2) }}위 · TOP4 {{ percent(item.top4_rate) }}
+                  · 1위 {{ percent(item.win_rate) }}
+                </span>
+                <span v-else class="small muted"> · 조합 성적 집계 대기</span>
+              </div>
             </li>
           </ul>
         </template>
+        <p v-else class="small muted">표시할 장착 아이템이 없습니다.</p>
         <p class="small muted">
           최종 보드에서 관찰한 성적입니다. 표본이 적을수록 성적 해석에 주의하세요.
         </p>
@@ -172,6 +205,10 @@ dd {
   margin: 6px 0 0;
   font-weight: 700;
 }
+.item-sort { display: flex; align-items: center; gap: 8px; }
+.item-stats { list-style: none; padding: 0; }
+.item-stats li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; border-top: 1px solid var(--border); padding: 8px 0; }
+.item-stats a { display: inline-flex; align-items: center; min-height: 44px; }
 nav {
   display: flex;
   flex-wrap: wrap;

@@ -20,6 +20,7 @@ beforeAll(async () => {
     '014_tft_meta_tier_scope',
     '015_tft_meta_trend',
     '016_tft_meta_item_pairs',
+    '017_tft_meta_champion_items',
   ])
     await db.exec(readFileSync(`supabase/migrations/${name}.sql`, 'utf8'));
 }, 30000);
@@ -212,4 +213,6 @@ it('publishes item pair performance after refresh and counts each participant on
   await refresh();
   expect(await value("SELECT common_champions->0 AS value FROM public.mv_tft_item_stats WHERE item_name='item'"))
     .toMatchObject({ id: 'unit-18.7', sample_count: 240, avg_placement: 4.5, top4_rate: 0.5, win_rate: 0.125 });
+  expect(await value("SELECT common_items->0 AS value FROM public.mv_tft_champion_stats WHERE character_id='unit-18.7'"))
+    .toMatchObject({ id: 'item', sample_count: 240, avg_placement: 4.5, top4_rate: 0.5, win_rate: 0.125 });
 });

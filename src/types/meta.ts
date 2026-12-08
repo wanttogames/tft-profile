@@ -19,7 +19,13 @@ export interface MetaRow {
     top4_rate?: number;
     win_rate?: number;
   }[];
-  common_items?: { id: string; sample_count: number }[];
+  common_items?: {
+    id: string;
+    sample_count: number;
+    avg_placement?: number;
+    top4_rate?: number;
+    win_rate?: number;
+  }[];
   tier_samples?: { tier_current: number; sample_count: number }[];
 }
 export interface MetaData {

@@ -180,6 +180,15 @@ export default async function handler(
       const scopedRaw = summary.scope_ready === false ? [] : raw;
       const rows = (scopedRaw.slice(0, tierList ? undefined : 50) as MetaRow[]).map((row) => ({
         ...row,
+        ...(row.common_items
+          ? {
+              common_items: row.common_items.map((entry) =>
+                tierList && entry.sample_count >= min
+                  ? entry
+                  : { id: entry.id, sample_count: entry.sample_count },
+              ),
+            }
+          : {}),
         ...(row.common_champions
           ? {
               common_champions: row.common_champions.map((champion) => ({
