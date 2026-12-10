@@ -157,7 +157,7 @@ onMounted(async () => {
       <h2>시즌19 챔피언별 공략</h2>
       <div class="tour-cta">
         <a v-for="guide in set19Champions" :key="guide.slug" :href="championGuidePath(guide)"
-          >{{ guide.name }} 공략 →</a
+          >{{ guide.slug === 'twisted-fate' ? '트페 포카드 보상' : guide.name + ' 공략' }} →</a
         >
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { championGuidePath, set19Champions } from '../content/set19Champions';
+import { championGuidePath, set19Champions, TWISTED_FATE_POKER } from '../content/set19Champions';
 import { TREND_PATH, HISTORY_PATH, TREND_PAGES } from '../meta/trends';
 import { TIER_LIST_PATH, TIER_PAGES } from '../meta/tierPages';
 import { LCK_INTERNATIONAL_PATH } from '../data/lckInternational';
@@ -11,8 +11,12 @@ import { LCK_STOVE_PATH, TEAMS, teamPath } from '../data/lck2027';
 export const SITE_URL = 'https://tft-profile.pages.dev';
 export const PUBLIC_PAGES = {
   ...Object.fromEntries(set19Champions.map(guide => [championGuidePath(guide), {
-    title: `롤토체스 시즌19 ${guide.name} 아이템·배치 공략 | TFT Profile`,
-    description: `${guide.intro} 아이템 우선순위, 배치와 한국 랭크 통계를 확인하세요.`,
+    title: guide.slug === 'twisted-fate'
+      ? `${TWISTED_FATE_POKER.title} | TFT Profile`
+      : `롤토체스 시즌19 ${guide.name} 아이템·배치 공략 | TFT Profile`,
+    description: guide.slug === 'twisted-fate'
+      ? `${guide.intro} 3·3·3·3·1 상점 예시와 19.1 패치 보상을 확인하세요.`
+      : `${guide.intro} 아이템 우선순위, 배치와 한국 랭크 통계를 확인하세요.`,
   }])) as Record<`/set19/champions/${(typeof set19Champions)[number]['slug']}`, { title: string; description: string }>,
   [TIER_LIST_PATH]: {
     title: 'TFT 티어리스트 - 최신 롤토체스 챔피언·아이템·특성 메타 | TFT Profile',

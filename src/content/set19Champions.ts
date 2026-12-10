@@ -1,3 +1,11 @@
+export const TWISTED_FATE_POKER = {
+  title: '롤토체스 시즌19 트페 포카드: 보상 받는 법',
+  shop: [3, 3, 3, 3, 1],
+  balanceSource:
+    'https://teamfighttactics.leagueoflegends.com/en-us/news/game-updates/teamfight-tactics-patch-19-1/#december-8th',
+  balanceLabel: 'Riot 19.1 패치노트 · 12월 8일 밸런스 업데이트',
+} as const;
+
 export const set19Champions = [
   {
     slug: 'ashe',
@@ -67,6 +75,16 @@ export const set19Champions = [
     position:
       '조이는 뒷줄에 두세요. 비치 팝 3이 활성화되면 애쉬와 조이가 악기에 인접할 수 있는 배치를 고려하세요.',
     board: 'ashe',
+    unlock: null,
+  },
+  {
+    slug: 'twisted-fate',
+    id: 'DA_TwistedFate19',
+    name: '트위스티드 페이트',
+    cost: 5,
+    trait: '탱고',
+    intro: '포카드가 뜨면 같은 코스트 4장을 상점에 남긴 채 플레이어 전투에 들어가세요.',
+    board: null,
     unlock: null,
   },
 ] as const;

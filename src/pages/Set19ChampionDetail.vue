@@ -6,6 +6,7 @@ import { findSet19Unlock, SET19_RIOT_SOURCE } from '../content/set19';
 import {
   championGuidePath,
   set19Champions,
+  TWISTED_FATE_POKER,
   type Set19ChampionGuide,
 } from '../content/set19Champions';
 import { itemMetaPath } from '../meta/itemDetail';
@@ -13,6 +14,7 @@ import type { TierData } from '../meta/tierList';
 import { lookupAsset } from '../static-data/catalog';
 
 const props = defineProps<{ guide: Set19ChampionGuide }>();
+const isTwistedFate = computed(() => props.guide.slug === 'twisted-fate');
 const unlock = computed(() =>
   props.guide.unlock ? findSet19Unlock(props.guide.unlock) : undefined,
 );
@@ -54,6 +56,7 @@ const refreshed = computed(() =>
     : '',
 );
 onMounted(async () => {
+  if (isTwistedFate.value) return;
   try {
     data.value = await fetchTierList('champion');
     status.value = 'ready';
@@ -65,9 +68,32 @@ onMounted(async () => {
 <template>
   <article class="detail">
     <a href="/tier-list/champions">← 챔피언 티어리스트</a>
-    <h1>롤토체스 시즌19 {{ guide.name }} 아이템·배치 공략</h1>
+    <h1 v-if="isTwistedFate">{{ TWISTED_FATE_POKER.title }}</h1>
+    <h1 v-else>롤토체스 시즌19 {{ guide.name }} 아이템·배치 공략</h1>
     <p>{{ guide.cost }}코스트 · {{ guide.trait }} · {{ guide.intro }}</p>
-    <section class="panel">
+    <template v-if="guide.slug === 'twisted-fate'">
+      <section class="panel">
+        <h2>포카드가 뜨면 이렇게 하세요</h2>
+        <ol>
+          <li>트위스티드 페이트를 필드에 배치하고 이번 라운드 상점을 새로고침하세요.</li>
+          <li>같은 코스트 카드가 네 장 보이면 그 네 장을 사지 말고 리롤을 멈추세요.</li>
+          <li>그 상태로 플레이어 전투에 들어가면 전투 시작 시 보상을 받습니다.</li>
+        </ol>
+        <h3>상점 예시: 3 / 3 / 3 / 3 / 1</h3>
+        <ol class="poker-shop" aria-label="상점 슬롯별 코스트">
+          <li v-for="(cost, index) in TWISTED_FATE_POKER.shop" :key="index"
+            :class="{ keep: cost === 3 }">{{ cost }}코</li>
+        </ol>
+        <p>앞의 3코 카드 네 장이 포카드예요. 같은 챔피언일 필요는 없어요.</p>
+      </section>
+      <section class="panel">
+        <h2>포카드 보상: 19.1 기준</h2>
+        <p>일반 포카드에서는 6골드, 4코 챔피언 1명과 3코 챔피언 1명, 아이템 재료 중 하나가 나올 수 있어요.</p>
+        <p>12월 8일 밸런스 업데이트에서 골드 보상은 8에서 6으로, 챔피언 보상은 4코 2명에서 4코 1명과 3코 1명으로 바뀌었습니다.</p>
+        <a :href="TWISTED_FATE_POKER.balanceSource">{{ TWISTED_FATE_POKER.balanceLabel }} →</a>
+      </section>
+    </template>
+    <section v-else class="panel">
       <h2>아이템과 배치</h2>
       <h3>아이템 우선순위</h3>
       <p>{{ guide.items }}</p>
@@ -85,7 +111,7 @@ onMounted(async () => {
       </p>
       <a :href="'/set19/unlocks/' + unlock.slug">해금 상세 →</a>
     </section>
-    <section class="panel" aria-live="polite">
+    <section v-if="!isTwistedFate" class="panel" aria-live="polite">
       <h2>한국 랭크 통계</h2>
       <p v-if="status === 'loading'">최근 7일 통계를 불러옵니다.</p>
       <p v-else-if="status === 'error'">지금은 통계를 불러올 수 없습니다.</p>
@@ -186,6 +212,25 @@ h3 {
 a {
   color: var(--mint);
   text-underline-offset: 3px;
+}
+.poker-shop {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+  max-width: 420px;
+  list-style: none;
+  padding: 0;
+}
+.poker-shop li {
+  padding: 10px 0;
+  text-align: center;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.poker-shop .keep {
+  border-color: var(--mint);
+  color: var(--mint);
+  font-weight: 700;
 }
 .metrics {
   display: grid;
