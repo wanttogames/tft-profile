@@ -21,6 +21,7 @@ beforeAll(async () => {
     '015_tft_meta_trend',
     '016_tft_meta_item_pairs',
     '017_tft_meta_champion_items',
+    '018_tft_meta_trait_detail',
   ])
     await db.exec(readFileSync(`supabase/migrations/${name}.sql`, 'utf8'));
 }, 30000);
@@ -215,4 +216,16 @@ it('publishes item pair performance after refresh and counts each participant on
     .toMatchObject({ id: 'unit-18.7', sample_count: 240, avg_placement: 4.5, top4_rate: 0.5, win_rate: 0.125 });
   expect(await value("SELECT common_items->0 AS value FROM public.mv_tft_champion_stats WHERE character_id='unit-18.7'"))
     .toMatchObject({ id: 'item', sample_count: 240, avg_placement: 4.5, top4_rate: 0.5, win_rate: 0.125 });
+});
+
+it('publishes stage-specific trait performance without mixing the stages', async () => {
+  await seed('18.7', 30);
+  await db.exec(`UPDATE public.tft_traits t SET tier_current=2
+    FROM public.tft_participants p WHERE p.participant_id=t.participant_id AND p.placement<=4`);
+  await refresh();
+  expect(await value("SELECT tier_samples AS value FROM public.mv_tft_trait_stats WHERE trait_name='trait'"))
+    .toEqual([
+      { tier_current: 1, sample_count: 120, avg_placement: 6.5, top4_rate: 0, win_rate: 0 },
+      { tier_current: 2, sample_count: 120, avg_placement: 2.5, top4_rate: 1, win_rate: 0.25 },
+    ]);
 });

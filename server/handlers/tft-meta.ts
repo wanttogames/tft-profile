@@ -27,6 +27,7 @@ export default async function handler(
   const kind = (q.get('kind') ?? (tierList ? 'champion' : 'item')) as MetaKind,
     sort = (q.get('sort') ?? 'sample_count') as MetaSort;
   const item = q.get('item');
+  const trait = q.get('trait');
   const page = Number(q.get('page') ?? '0');
   if (
     !Object.hasOwn(views, kind) ||
@@ -34,6 +35,7 @@ export default async function handler(
     !Number.isInteger(page) ||
     page < 0 ||
     page > 100 ||
+    (trait !== null && (kind !== 'trait' || tierList || summaryOnly || page !== 0 || !/^[a-zA-Z0-9_]{1,128}$/.test(trait))) ||
     (item !== null && (kind !== 'item' || tierList || summaryOnly || page !== 0 || !/^[a-zA-Z0-9_]{1,128}$/.test(item)))
   )
     return reply({ message: '메타 조회 조건이 올바르지 않습니다.' }, 400);
@@ -58,7 +60,7 @@ export default async function handler(
   } catch {
     return reply({ message: 'Supabase URL 설정을 확인해 주세요.' }, 503);
   }
-  const key = `${base}|${min}|${kind}|${sort}|${page}|${summaryOnly}|${tierList}|${item ?? ''}|${env.TFT_STATIC_VERSION}`;
+  const key = `${base}|${min}|${kind}|${sort}|${page}|${summaryOnly}|${tierList}|${item ?? ''}|${trait ?? ''}|${env.TFT_STATIC_VERSION}`;
   const hit = cache.get(key);
   if (hit && hit.expires > Date.now()) {
     console.info(`[meta] ${kind} cache-hit`);
@@ -134,6 +136,11 @@ export default async function handler(
         params.set('item_name', 'eq.' + item);
         params.set('limit', '1');
       }
+      if (trait !== null) {
+        params.set('trait_name', 'eq.' + trait);
+        params.set('sample_count', 'gte.1');
+        params.set('limit', '1');
+      }
       let raw: unknown[];
       let summary: MetaData['summary'];
       if (tierList) {
@@ -180,6 +187,15 @@ export default async function handler(
       const scopedRaw = summary.scope_ready === false ? [] : raw;
       const rows = (scopedRaw.slice(0, tierList ? undefined : 50) as MetaRow[]).map((row) => ({
         ...row,
+        ...(row.tier_samples
+          ? {
+              tier_samples: row.tier_samples.map((stage) =>
+                trait !== null && stage.sample_count >= min
+                  ? stage
+                  : { tier_current: stage.tier_current, sample_count: stage.sample_count },
+              ),
+            }
+          : {}),
         ...(row.common_items
           ? {
               common_items: row.common_items.map((entry) =>

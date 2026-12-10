@@ -206,3 +206,30 @@ it('loads one exact item with the configured sample minimum and companion rates'
     expect((await handler(new Request(url))).status).toBe(400);
   expect(mock).toHaveBeenCalledTimes(4);
 });
+
+it('returns exact trait stages and suppresses performance below the configured minimum', async () => {
+  const mock = vi.fn(async (input: string) => {
+    const url = new URL(input);
+    if (url.pathname.endsWith('/v_tft_meta_current_summary')) return Response.json([{ scope_ready: true }]);
+    expect(url.pathname).toBe('/rest/v1/mv_tft_trait_stats');
+    expect(url.searchParams.get('trait_name')).toBe('eq.DA_TraitFixture');
+    expect(url.searchParams.get('limit')).toBe('1');
+    expect(url.searchParams.get('sample_count')).toBe('gte.1');
+    return Response.json([{
+      trait_name: 'DA_TraitFixture',
+      tier_samples: [
+        { tier_current: 1, sample_count: 10, avg_placement: 4, top4_rate: 0.5, win_rate: 0.1 },
+        { tier_current: 2, sample_count: 2, avg_placement: 1, top4_rate: 1, win_rate: 1 },
+      ],
+    }]);
+  });
+  vi.stubGlobal('fetch', mock);
+  const result = await handler(new Request('https://test/api?kind=trait&trait=DA_TraitFixture'));
+  expect(result.status).toBe(200);
+  expect((await result.json()).rows[0].tier_samples).toEqual([
+    { tier_current: 1, sample_count: 10, avg_placement: 4, top4_rate: 0.5, win_rate: 0.1 },
+    { tier_current: 2, sample_count: 2 },
+  ]);
+  expect((await handler(new Request('https://test/api?kind=trait&trait=x%2Cy'))).status).toBe(400);
+  expect(mock).toHaveBeenCalledTimes(2);
+});

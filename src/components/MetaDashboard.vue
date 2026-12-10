@@ -5,6 +5,8 @@ import { ref, watch, onBeforeUnmount, onMounted } from 'vue';
 import { fetchMeta } from '../api/meta';
 import type { MetaData, MetaKind, MetaSort, MetaRow } from '../types/meta';
 import { lookupAsset } from '../static-data/catalog';
+import TraitMetaDetail from './TraitMetaDetail.vue';
+import { traitMetaPath } from '../meta/traitDetail';
 import ItemMetaDetail from './ItemMetaDetail.vue';
 import { itemMetaPath } from '../meta/itemDetail';
 import AssetBadge from './AssetBadge.vue';
@@ -16,6 +18,7 @@ const kind = ref<MetaKind>(props.initialKind),
 const data = ref<MetaData | null>(null),
   busy = ref(false),
   error = ref('');
+const selectedTrait = ref<string | null>(null);
 const selectedItem = ref<string | null>(null);
 let controller: AbortController | undefined;
 async function load() {
@@ -41,7 +44,8 @@ watch([kind, sort], () => {
 watch(page, load);
 onMounted(() => {
   if (kind.value === 'item') selectedItem.value = new URLSearchParams(window.location.search).get('item');
-  if (selectedItem.value === null) void load();
+  if (kind.value === 'trait') selectedTrait.value = new URLSearchParams(window.location.search).get('trait');
+  if (selectedItem.value === null && selectedTrait.value === null) void load();
 });
 onBeforeUnmount(() => controller?.abort());
 const tabs: { id: MetaKind; name: string }[] = [
@@ -56,6 +60,7 @@ const percent = (v: number) => (v * 100).toFixed(1) + '%';
 </script>
 <template>
   <ItemMetaDetail v-if="selectedItem !== null" :item-id="selectedItem" />
+  <TraitMetaDetail v-else-if="selectedTrait !== null" :trait-id="selectedTrait" />
   <section v-else class="meta-area">
     <p class="eyebrow">COLLECTED BOARDS / META</p>
     <h1>상위 래더의 최종 보드<span>.</span></h1>
@@ -194,9 +199,12 @@ const percent = (v: number) => (v * 100).toFixed(1) + '%';
               <a v-if="kind === 'item'" :href="itemMetaPath(rowId(r))">
                 <AssetBadge :id="rowId(r)" :asset="asset(rowId(r), 'item')" />
               </a>
+              <a v-else-if="kind === 'trait'" :href="traitMetaPath(rowId(r))">
+                <AssetBadge :id="rowId(r)" :asset="asset(rowId(r), 'trait')" />
+              </a>
               <AssetBadge v-else
                 :id="rowId(r)"
-                :asset="asset(rowId(r), kind === 'champion' ? 'unit' : kind)"
+                :asset="asset(rowId(r), 'unit')"
               />
             </th>
             <td>{{ r.sample_count.toLocaleString() }}</td>

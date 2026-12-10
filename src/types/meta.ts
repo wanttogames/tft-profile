@@ -26,7 +26,13 @@ export interface MetaRow {
     top4_rate?: number;
     win_rate?: number;
   }[];
-  tier_samples?: { tier_current: number; sample_count: number }[];
+  tier_samples?: {
+    tier_current: number;
+    sample_count: number;
+    avg_placement?: number;
+    top4_rate?: number;
+    win_rate?: number;
+  }[];
 }
 export interface MetaData {
   rows: MetaRow[];
